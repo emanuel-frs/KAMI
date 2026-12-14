@@ -60,7 +60,7 @@
  */
 import { spawn, execSync, execFileSync } from "node:child_process";
 import { createServer } from "node:http";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync, copyFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync, copyFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -211,7 +211,17 @@ function provedorFalso() {
 const ps = (script) => execFileSync("powershell", ["-NoProfile", "-NonInteractive", "-Command", script], { encoding: "utf8" }).trim();
 
 async function main() {
-  if (!APP || !existsSync(APP)) throw new Error(`KAMI_E2E_APP não aponta pra um executável: ${APP}`);
+  // lstat, não existsSync: o alias de um pacote MSIX (WindowsApps\kami-desktop.exe,
+  // LOJA-01) é um ponto de reanálise que o stat comum não segue
+  const appExiste = () => {
+    try {
+      lstatSync(APP);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  if (!APP || !appExiste()) throw new Error(`KAMI_E2E_APP não aponta pra um executável: ${APP}`);
   mkdirSync(OUT, { recursive: true });
   rmSync(join(OUT, "kami-backend.log"), { force: true }); // o de uma rodada anterior
   log(`app: ${APP}`);

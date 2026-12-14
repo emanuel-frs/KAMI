@@ -133,7 +133,10 @@ switch ($Fase) {
     Relatar "- entradas no Gerenciador de Credenciais: $(((Cofre) -join '; ') -replace '^$', 'nenhuma')"
     Start-Sleep -Seconds 5 # o log e o banco terminarem de ser criados
     Listar "pasta real" $pastaReal
-    Listar "área do pacote (LocalCache)" (Join-Path $areaPacote "LocalCache")
+    Listar "área do pacote, Roaming\kami" $pastaVirtual
+    $outras = Get-ChildItem (Join-Path $areaPacote "LocalCache") -Directory -ErrorAction SilentlyContinue |
+      ForEach-Object { Get-ChildItem $_.FullName -Directory | ForEach-Object { $_.Parent.Name + "\" + $_.Name } }
+    Relatar "- outras pastas na área do pacote (LocalCache): $(($outras -join ', ') -replace '^$', 'nenhuma')"
 
     foreach ($proc in @($kami)) {
       if ($proc -and -not $proc.HasExited) {
