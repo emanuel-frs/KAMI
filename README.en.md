@@ -135,11 +135,18 @@ lives are in [docs/INSTALACAO.en.md](./docs/INSTALACAO.en.md).
 | System | How |
 |---|---|
 | **Windows (64-bit)** | Download `kami-<version>-windows-x64-setup.exe` and run it. It installs for your user only, without asking for administrator rights. See the warning below. |
-| **Debian, Ubuntu and derivatives** | `.deb` from the Release, or `sh scripts/install.sh` |
-| **Fedora, RHEL and derivatives** | `.rpm` from the Release, or `sh scripts/install.sh` |
-| **Arch and derivatives** | `PKGBUILD` from the Release (uses `makepkg`), or `sh scripts/install.sh` |
+| **Debian, Ubuntu and derivatives** | `.deb` from the Release, or the command below |
+| **Fedora, RHEL and derivatives** | `.rpm` from the Release, or the command below |
+| **Arch and derivatives** | `PKGBUILD` from the Release (uses `makepkg`), or the command below |
 | **Other distributions** | `.AppImage` |
 | **macOS** | Not supported yet |
+
+On Linux, one command installs through your distribution's package manager (or the AppImage),
+checking the SHA-256 first:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/emanuel-frs/KAMI/main/scripts/install.sh | sh
+```
 
 ### ⚠ The Windows installer isn't signed
 

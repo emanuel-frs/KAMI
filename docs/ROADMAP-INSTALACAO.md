@@ -1,30 +1,44 @@
 # Roadmap de instalação e distribuição
 
-Itens registrados para uma fase futura. Nenhum item desta lista está
-implementado; a lista geral de problemas conhecidos está no
-[README](../README.md#limites-conhecidos).
+Situação da instalação e da distribuição do Kami. A lista geral de
+problemas conhecidos está no [README](../README.md#limites-conhecidos).
 
-- **Assinatura de código no Windows:** decisão pendente do dono do
-  projeto. A SignPath Foundation oferece assinatura gratuita quando o
-  projeto atende aos requisitos de repositório público e licença OSI;
-  certificados comerciais são uma alternativa paga. Azure Artifact
-  Signing aceita pessoa física somente nos EUA/Canadá. Ao implementar,
-  configurar `signCommand` para assinar o executável do Tauri e assinar
-  também o sidecar `kami-backend.exe`.
+## Já feito
+
+- **Atualização pelo próprio app:** updater do Tauri com chave própria;
+  instala sozinho no Windows, no AppImage e no `.rpm`; `.deb` e Arch
+  recebem o aviso.
+- **Segredos no cofre do sistema:** a chave que cifra senhas de app e
+  tokens fica no Gerenciador de Credenciais (Windows) ou no Secret Service
+  (Linux), com `.secret_key` só quando não há cofre.
+- **Linux por um comando:** `scripts/install.sh` detecta a distribuição,
+  confere o SHA-256 e instala o `.deb`, o `.rpm`, o pacote do Arch ou o
+  AppImage (ver [INSTALACAO.md](./INSTALACAO.md)).
+- **PKGBUILD pronto pro AUR:** a receita publicada na Release tem versão e
+  SHA-256 do `.deb` fixos (`scripts/gerar_pkgbuild.sh`).
+
+## Em andamento
+
+- **Microsoft Store (MSIX):** a Store assina o pacote, sem certificado
+  pago; quem instala por ela não vê o aviso de editor desconhecido. O
+  instalador `.exe` continua sem assinatura.
+- **Publicação no AUR** (`kami-bin`), automática a cada versão estável.
+
+## Avaliado e descartado
+
+- **COPR:** só aceita software com licença da lista do Fedora; a licença
+  do Kami (source-available) não está nela.
+- **Assinatura do `.exe`:** SignPath Foundation exige licença OSI;
+  certificados comerciais e Azure Artifact Signing são pagos ou não
+  atendem pessoa física no Brasil.
+
+## Depois
+
+- **Repositório apt/dnf próprio** (assinado com GPG, no GitHub Pages):
+  só se fizer falta — hoje o `.rpm` já se atualiza pelo app.
 - **PyInstaller onefile → onedir:** pode reduzir falsos positivos de
-  antivírus e acelerar a inicialização, mas o `externalBin` do Tauri
-  espera um único executável; será necessário definir como empacotar a
-  pasta de arquivos do backend.
-- **Atualização automática:** avaliar o updater do Tauri, incluindo
-  criação e guarda de chaves próprias antes de habilitá-lo.
-- **macOS:** fora do escopo desta rodada; requer builds, testes e
-  distribuição específicos.
-- **Publicação Linux:** avaliar publicação no AUR, em um repositório
-  apt e no COPR. O `PKGBUILD` atual fica apenas no repositório e não é
-  publicado no AUR.
-- **Segredos no cofre do sistema:** hoje a chave que cifra senhas de app e
-  tokens fica em `.secret_key`, na pasta de dados do usuário. Avaliar
-  Credential Manager (Windows) e Secret Service (Linux).
-- **Ícones dos links:** baixar o ícone uma vez, ao salvar o link, e guardá-lo
-  localmente (hoje o app mostra apenas a inicial do domínio, para não fazer
-  requisições a terceiros).
+  antivírus e acelerar a inicialização; o `externalBin` do Tauri espera um
+  único executável.
+- **macOS:** fora do escopo; requer builds, testes e distribuição próprios.
+- **Ícones dos links:** baixar o ícone uma vez, ao salvar o link, e
+  guardá-lo localmente (hoje o app mostra a inicial do domínio).

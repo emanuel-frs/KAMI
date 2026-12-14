@@ -33,12 +33,25 @@ arquivo sem verificação. A página de download continua mostrando os
 instaladores antigos quando disponíveis, mas não apresenta comandos de
 instalação verificada para eles.
 
-Para usar o instalador em um clone do repositório:
+Para instalar com um comando só:
 
 ```sh
+curl -fsSL https://raw.githubusercontent.com/emanuel-frs/KAMI/main/scripts/install.sh | sh
+```
+
+A `main` só recebe o código das versões publicadas, então esse é sempre o
+script da última versão. Prefere ler o script antes de rodar? Baixe, leia
+e depois execute — ou use um clone do repositório:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/emanuel-frs/KAMI/main/scripts/install.sh
+less install.sh
+sh install.sh --dry-run
+sh install.sh
+
+# ou, num clone:
 git clone https://github.com/emanuel-frs/KAMI.git
 cd KAMI
-sh scripts/install.sh --dry-run
 sh scripts/install.sh
 ```
 
@@ -48,7 +61,8 @@ Linux, instala o AppImage em `~/.local/bin/kami` e cria um atalho em
 `makepkg` não pode ser executado como root. Se `makepkg` não estiver
 instalado, o instalador usa o AppImage.
 
-Opções disponíveis:
+Opções disponíveis (por `curl … | sh`, passe-as depois de `sh -s --`,
+ex.: `curl -fsSL …/install.sh | sh -s -- --uninstall`):
 
 ```sh
 sh scripts/install.sh --version 1.8.1

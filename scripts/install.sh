@@ -6,7 +6,12 @@ KAMI_RELEASE_BASE="${KAMI_RELEASE_BASE:-}"
 APPIMAGE_PATH="${HOME}/.local/bin/kami"
 DESKTOP_FILE="${HOME}/.local/share/applications/kami.desktop"
 DATA_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}"
-SCRIPT_DIR=$(CDPATH='' cd "$(dirname "$0")" && pwd)
+# LIN-01: por `curl … | sh` não existe arquivo do script ($0 é "sh") — aí
+# não há clone por perto e o caminho do Arch usa a receita da Release.
+SCRIPT_DIR=""
+if [ -f "$0" ]; then
+  SCRIPT_DIR=$(CDPATH='' cd "$(dirname "$0")" && pwd)
+fi
 
 say() {
   printf '%s\n' "Kami: $*"

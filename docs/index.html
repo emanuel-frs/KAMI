@@ -221,13 +221,13 @@
       return "other";
     }
 
-    function showLinuxCommands(packages) {
+    function showLinuxCommands(packages, tag) {
       commands.hidden = false;
+      // LIN-01: um comando só, com o script da própria tag (não muda depois)
+      const ref = /^v[0-9A-Za-z.-]+$/.test(tag) ? tag : "main";
       const lines = [
         T("cmd_script"),
-        "git clone https://github.com/emanuel-frs/KAMI.git",
-        "cd KAMI",
-        "sh scripts/install.sh",
+        `curl -fsSL https://raw.githubusercontent.com/${repository}/${ref}/scripts/install.sh | sh`,
         "",
         T("cmd_manual")
       ];
@@ -285,7 +285,7 @@
           if (packages.deb || packages.rpm || packages.appimage) {
             if (packages.checksums) {
               addDownload("SHA256SUMS", packages.checksums);
-              showLinuxCommands(packages);
+              showLinuxCommands(packages, String(release.tag_name));
             } else {
               status.textContent += T("sem_sums");
             }

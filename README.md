@@ -140,11 +140,18 @@ confira o `SHA256SUMS` publicado junto. Detalhes completos, desinstalação e on
 | Sistema | Como |
 |---|---|
 | **Windows (64 bits)** | Baixe `kami-<versão>-windows-x64-setup.exe` e execute. Instala só para o seu usuário, sem pedir administrador. Veja o aviso abaixo. |
-| **Debian, Ubuntu e derivados** | `.deb` da Release, ou `sh scripts/install.sh` |
-| **Fedora, RHEL e derivados** | `.rpm` da Release, ou `sh scripts/install.sh` |
-| **Arch e derivados** | `PKGBUILD` da Release (usa `makepkg`), ou `sh scripts/install.sh` |
+| **Debian, Ubuntu e derivados** | `.deb` da Release, ou o comando abaixo |
+| **Fedora, RHEL e derivados** | `.rpm` da Release, ou o comando abaixo |
+| **Arch e derivados** | `PKGBUILD` da Release (usa `makepkg`), ou o comando abaixo |
 | **Outras distribuições** | `.AppImage` |
 | **macOS** | Não suportado ainda |
+
+No Linux, um comando instala pelo gerenciador da sua distribuição (ou o AppImage), conferindo o
+SHA-256 antes:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/emanuel-frs/KAMI/main/scripts/install.sh | sh
+```
 
 ### ⚠ O instalador do Windows não é assinado
 
