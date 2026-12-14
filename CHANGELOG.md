@@ -4,6 +4,18 @@ Todas as mudanças notáveis do Kami são documentadas aqui.
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 versionamento por [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [2.1.1] - 2026-12-14
+
+_Só instalação no Linux: nada muda dentro do app. Atualizar é opcional._
+
+### Novo
+- Linux: o Kami instala com um comando só, que descobre a sua distribuição (Debian/Ubuntu, Fedora, Arch ou outra, com o AppImage) e confere o SHA-256 antes de instalar: `curl -fsSL https://raw.githubusercontent.com/emanuel-frs/KAMI/main/scripts/install.sh | sh`. A página de download mostra o mesmo comando
+
+### Mudado
+- Arch: a receita (`PKGBUILD`) publicada traz a versão e o SHA-256 do pacote fixos — o `makepkg` confere sozinho —, instala a biblioteca da bandeja (`libayatana-appindicator`), que faltava, e a licença em `/usr/share/licenses/kami-bin/`
+- os pacotes `.deb` e `.rpm` passam a trazer o arquivo de licença
+
+
 ## [2.1.0] - 2026-11-27
 
 _O assistente agora alcança quase tudo no Kami, e a aparência ficou sua: cores, paletas (inclusive de fundo claro), texturas e as cores da Kami, liberadas aos poucos pelo nível._
