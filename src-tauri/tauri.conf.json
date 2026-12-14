@@ -63,12 +63,18 @@
     },
     "linux": {
       "deb": {
+        "files": {
+          "/usr/share/doc/kami/copyright": "../LICENSE"
+        },
         "recommends": [
           "fonts-noto-cjk",
           "fonts-noto-core"
         ]
       },
       "rpm": {
+        "files": {
+          "/usr/share/licenses/kami/LICENSE": "../LICENSE"
+        },
         "recommends": [
           "google-noto-sans-cjk-fonts",
           "google-noto-sans-devanagari-fonts"

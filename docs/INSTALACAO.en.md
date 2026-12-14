@@ -106,9 +106,11 @@ sha256sum --ignore-missing --check SHA256SUMS
 ```
 
 Then use your distribution's package manager to install the `.deb` or
-`.rpm`, or make the AppImage executable and open it. For Arch, use the
-versioned `PKGBUILD` from the Release and follow its verification with
-`SHA256SUMS`. Don't install a file whose checksum doesn't match.
+`.rpm`, or make the AppImage executable and open it. For Arch, check the
+Release's `PKGBUILD` against `SHA256SUMS`, rename it to `PKGBUILD` and
+run `makepkg -si`: it has the version and the `.deb`'s SHA-256 pinned, and
+`makepkg` checks the package by itself. Don't install a file whose
+checksum doesn't match.
 
 ## Windows
 

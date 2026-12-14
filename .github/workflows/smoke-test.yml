@@ -199,7 +199,8 @@ jobs:
             "$staging/release/kami-${version}-linux-x86_64.rpm"
           cp "$(find src-tauri/target/release/bundle/appimage -type f -name '*.AppImage' -print -quit)" \
             "$staging/release/kami-${version}-linux-x86_64.AppImage"
-          sed "s/^pkgver=.*/pkgver=${version}/" packaging/arch/PKGBUILD \
+          (cd "$staging/release" && sha256sum "kami-${version}-linux-amd64.deb") > "$RUNNER_TEMP/deb.sums"
+          scripts/gerar_pkgbuild.sh "$version" "$RUNNER_TEMP/deb.sums" \
             > "$staging/release/kami-${version}-PKGBUILD"
           (
             cd "$staging/release"
@@ -207,6 +208,7 @@ jobs:
           )
           cp VERSION "$staging/VERSION"
           cp scripts/install.sh "$staging/scripts/install.sh"
+          cp scripts/gerar_pkgbuild.sh "$staging/scripts/gerar_pkgbuild.sh"
           cp scripts/ci/smoke_backend.sh "$staging/scripts/ci/smoke_backend.sh"
           cp packaging/arch/PKGBUILD "$staging/packaging/arch/PKGBUILD"
           cp packaging/arch/.SRCINFO "$staging/packaging/arch/.SRCINFO"
@@ -341,6 +343,17 @@ jobs:
             "cd '$PWD/linux-distribution/packaging/arch' && makepkg --printsrcinfo" builder \
             > "$RUNNER_TEMP/generated.SRCINFO"
           diff -u linux-distribution/packaging/arch/.SRCINFO "$RUNNER_TEMP/generated.SRCINFO"
+          # LIN-02: a receita publicada tem versão e hash fixos (pronta pro AUR)
+          version="$(tr -d '[:space:]' < linux-distribution/VERSION)"
+          published="linux-distribution/release/kami-${version}-PKGBUILD"
+          if grep -q 'SKIP' "$published" || ! grep -q "^pkgver=${version}$" "$published"; then
+            echo "A receita publicada ainda tem SKIP ou pkgver sem fixar." >&2
+            exit 1
+          fi
+          aur_dir="$(mktemp -d)"
+          cp "$published" "$aur_dir/PKGBUILD"
+          chown -R builder:builder "$aur_dir"
+          su --login --shell /bin/bash --command "cd '$aur_dir' && makepkg --printsrcinfo" builder >/dev/null
 
       - name: Exercise installer dry-run
         shell: bash

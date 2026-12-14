@@ -315,15 +315,19 @@ case "$INSTALL_KIND" in
     [ "$(id -u)" -ne 0 ] || fail "makepkg não pode ser executado como root; rode o instalador como usuário normal."
     asset="kami-${VERSION}-PKGBUILD"
     mkdir "$TEMP_DIR/arch-build"
-    local_version_file="${SCRIPT_DIR}/../VERSION"
-    local_pkgbuild="${SCRIPT_DIR}/../packaging/arch/PKGBUILD"
     local_version=""
-    if [ -r "$local_version_file" ]; then
-      local_version=$(tr -d '[:space:]' < "$local_version_file")
+    local_pkgbuild=""
+    if [ -n "$SCRIPT_DIR" ] && [ -r "${SCRIPT_DIR}/../VERSION" ]; then
+      local_version=$(tr -d '[:space:]' < "${SCRIPT_DIR}/../VERSION")
+      local_pkgbuild="${SCRIPT_DIR}/../packaging/arch/PKGBUILD"
     fi
-    if [ -r "$local_pkgbuild" ] && [ "$local_version" = "$VERSION" ]; then
-      sed "s/^pkgver=.*/pkgver=${VERSION}/" "$local_pkgbuild" \
-        > "$TEMP_DIR/arch-build/PKGBUILD"
+    if [ -r "$local_pkgbuild" ] && [ -r "${SCRIPT_DIR}/gerar_pkgbuild.sh" ] &&
+      [ "$local_version" = "$VERSION" ]; then
+      # clone na mesma versão: a receita do clone, com o hash do .deb
+      # tirado do SHA256SUMS já baixado (LIN-02)
+      sh "${SCRIPT_DIR}/gerar_pkgbuild.sh" "$VERSION" "$TEMP_DIR/SHA256SUMS" \
+        "$local_pkgbuild" > "$TEMP_DIR/arch-build/PKGBUILD" ||
+        fail "não foi possível gerar o PKGBUILD a partir do clone."
     else
       verify_asset "$asset" "$TEMP_DIR/PKGBUILD"
       cp "$TEMP_DIR/PKGBUILD" "$TEMP_DIR/arch-build/PKGBUILD"
