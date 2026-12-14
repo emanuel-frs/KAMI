@@ -245,7 +245,9 @@ jobs:
           cp "$rpm" "release-assets/kami-${version}-linux-x86_64.rpm"
           cp "$appimage" "release-assets/kami-${version}-linux-x86_64.AppImage"
           cp "$installer" "release-assets/kami-${version}-windows-x64-setup.exe"
-          sed "s/^pkgver=.*/pkgver=${version}/" packaging/arch/PKGBUILD \
+          # LIN-02: receita com versão e SHA-256 do .deb fixos (pronta pro AUR)
+          (cd release-assets && sha256sum "kami-${version}-linux-amd64.deb") > "$RUNNER_TEMP/deb.sums"
+          scripts/gerar_pkgbuild.sh "$version" "$RUNNER_TEMP/deb.sums" \
             > "release-assets/kami-${version}-PKGBUILD"
 
           # DIST-01: latest.json, que o app consulta pra avisar de versão

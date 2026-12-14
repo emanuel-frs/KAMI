@@ -33,12 +33,25 @@ arquivo sem verificação. A página de download continua mostrando os
 instaladores antigos quando disponíveis, mas não apresenta comandos de
 instalação verificada para eles.
 
-Para usar o instalador em um clone do repositório:
+Para instalar com um comando só:
 
 ```sh
+curl -fsSL https://raw.githubusercontent.com/emanuel-frs/KAMI/main/scripts/install.sh | sh
+```
+
+A `main` só recebe o código das versões publicadas, então esse é sempre o
+script da última versão. Prefere ler o script antes de rodar? Baixe, leia
+e depois execute — ou use um clone do repositório:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/emanuel-frs/KAMI/main/scripts/install.sh
+less install.sh
+sh install.sh --dry-run
+sh install.sh
+
+# ou, num clone:
 git clone https://github.com/emanuel-frs/KAMI.git
 cd KAMI
-sh scripts/install.sh --dry-run
 sh scripts/install.sh
 ```
 
@@ -48,7 +61,8 @@ Linux, instala o AppImage em `~/.local/bin/kami` e cria um atalho em
 `makepkg` não pode ser executado como root. Se `makepkg` não estiver
 instalado, o instalador usa o AppImage.
 
-Opções disponíveis:
+Opções disponíveis (por `curl … | sh`, passe-as depois de `sh -s --`,
+ex.: `curl -fsSL …/install.sh | sh -s -- --uninstall`):
 
 ```sh
 sh scripts/install.sh --version 1.8.1
@@ -94,9 +108,11 @@ sha256sum --ignore-missing --check SHA256SUMS
 ```
 
 Depois, use o gerenciador da distribuição para instalar o `.deb` ou
-`.rpm`, ou torne o AppImage executável e abra-o. Para Arch, use o
-`PKGBUILD` versionado da Release e siga sua verificação com
-`SHA256SUMS`. Não instale um arquivo cujo checksum divergir.
+`.rpm`, ou torne o AppImage executável e abra-o. Para Arch, confira o
+`PKGBUILD` da Release com o `SHA256SUMS`, renomeie-o para `PKGBUILD` e
+rode `makepkg -si`: ele traz a versão e o SHA-256 do `.deb` fixos, e o
+`makepkg` confere o pacote sozinho. Não instale um arquivo cujo checksum
+divergir.
 
 ## Windows
 

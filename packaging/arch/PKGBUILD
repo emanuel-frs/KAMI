@@ -1,34 +1,26 @@
+# Maintainer: emanuel-frs <kami.feedback at gmail dot com>
 pkgname=kami-bin
+# LIN-02: este é o modelo. No repositório a versão vem do VERSION; a receita
+# publicada na Release (e no AUR) sai de scripts/gerar_pkgbuild.sh, com a
+# versão e o SHA-256 do .deb fixos.
 pkgver=$(sed -n '1p' ../../VERSION)
 pkgrel=1
 pkgdesc='Sistema pessoal de organização gamificada, local-first'
 arch=('x86_64')
 url='https://github.com/emanuel-frs/KAMI'
 license=('LicenseRef-Kami-Source-Available')
-depends=('webkit2gtk-4.1' 'gtk3')
+# libayatana-appindicator: a bandeja (ORG-05) carrega a biblioteca ao ser
+# ligada — o .deb e o .rpm também dependem dela
+depends=('webkit2gtk-4.1' 'gtk3' 'libayatana-appindicator')
 # I18N-04: fontes do sistema pra chinês/japonês/coreano e hindi (sem elas o
 # texto desses idiomas vira quadradinhos; o app avisa)
 optdepends=('noto-fonts-cjk: chinês, japonês e coreano' 'noto-fonts: hindi (devanágari)')
 
 _deb_name="kami-${pkgver}-linux-amd64.deb"
 _release_base="${KAMI_RELEASE_BASE:-https://github.com/emanuel-frs/KAMI/releases/download/v${pkgver}}"
-source=(
-  "${_deb_name}::${_release_base}/${_deb_name}"
-  "SHA256SUMS::${_release_base}/SHA256SUMS"
-)
-# prepare() valida o pacote Debian com o manifesto publicado na Release.
-sha256sums=('SKIP' 'SKIP')
-
-prepare() {
-  if ! awk -v asset="${_deb_name}" '$2 == asset { found = 1 } END { exit !found }' \
-    "${srcdir}/SHA256SUMS"; then
-    error "${_deb_name} não está listado em SHA256SUMS"
-    return 1
-  fi
-
-  cd "${srcdir}"
-  sha256sum --ignore-missing --check SHA256SUMS
-}
+source=("${_deb_name}::${_release_base}/${_deb_name}")
+# gerar_pkgbuild.sh troca pelo SHA-256 do .deb listado no SHA256SUMS da Release
+sha256sums=('SKIP')
 
 package() {
   local extraction_dir="${srcdir}/deb-extract"
@@ -42,8 +34,16 @@ package() {
 
   data_archive=$(find "${extraction_dir}" -maxdepth 1 -type f -name 'data.tar.*' -print -quit)
   if [[ -z "${data_archive}" ]]; then
-    error "o pacote Debian não contém data.tar.*"
+    printf '%s\n' "kami-bin: o pacote Debian não contém data.tar.*" >&2
     return 1
   fi
   tar -xf "${data_archive}" -C "${pkgdir}"
+
+  # A licença vem no .deb como /usr/share/doc/kami/copyright (versões até a
+  # 2.1.0 não a trazem); no Arch o lugar dela é /usr/share/licenses/<pacote>.
+  if [[ -f "${pkgdir}/usr/share/doc/kami/copyright" ]]; then
+    install -Dm644 "${pkgdir}/usr/share/doc/kami/copyright" \
+      "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+    rm -r "${pkgdir}/usr/share/doc"
+  fi
 }
