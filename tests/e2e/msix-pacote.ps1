@@ -21,6 +21,9 @@ param(
   [string]$Pacote
 )
 $ErrorActionPreference = "Stop"
+# no PowerShell 7 do runner o módulo Appx não carrega direto ("Operation is
+# not supported on this platform"); pela ponte do Windows PowerShell, sim
+if ($PSVersionTable.PSEdition -eq "Core") { Import-Module Appx -UseWindowsPowerShell -WarningAction SilentlyContinue }
 $NOME = "emanuel-frs.KamiDesktop"
 New-Item -ItemType Directory -Path $Saida -Force | Out-Null
 $relatorio = Join-Path $Saida "relatorio.md"
