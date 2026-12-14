@@ -6,7 +6,7 @@ versionamento por [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [2.1.1] - 2026-12-14
 
-_Só instalação no Linux: nada muda dentro do app. Atualizar é opcional._
+_Instalação no Linux por um comando e uma correção de segurança numa biblioteca do app; nada muda no uso._
 
 ### Novo
 - Linux: o Kami instala com um comando só, que descobre a sua distribuição (Debian/Ubuntu, Fedora, Arch ou outra, com o AppImage) e confere o SHA-256 antes de instalar: `curl -fsSL https://raw.githubusercontent.com/emanuel-frs/KAMI/main/scripts/install.sh | sh`. A página de download mostra o mesmo comando
@@ -14,6 +14,9 @@ _Só instalação no Linux: nada muda dentro do app. Atualizar é opcional._
 ### Mudado
 - Arch: a receita (`PKGBUILD`) publicada traz a versão e o SHA-256 do pacote fixos — o `makepkg` confere sozinho —, instala a biblioteca da bandeja (`libayatana-appindicator`), que faltava, e a licença em `/usr/share/licenses/kami-bin/`
 - os pacotes `.deb` e `.rpm` passam a trazer o arquivo de licença
+
+### Segurança
+- biblioteca de leitura de JSON do app (`serde_json`) atualizada para a 1.0.157, com as correções de RUSTSEC-2026-0649, -0650 e -0659 (o Kami só lê nela o JSON dele e o aviso de versão nova, que é assinado; o risco era baixo)
 
 
 ## [2.1.0] - 2026-11-27
