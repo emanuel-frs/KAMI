@@ -48,6 +48,11 @@
  *   KAMI_E2E_PYTHON         python pra rodar o seed (padrão: python3 / python no Windows)
  *   KAMI_E2E_OUT            pasta dos prints e do log (padrão: ./e2e-output)
  *   KAMI_E2E_RAPIDO         "1": um tamanho de janela só (pra iterar no teste)
+ *   KAMI_E2E_DADOS          onde criar a pasta de dados do teste (padrão: a
+ *                           pasta temporária). LOJA-01: no app instalado
+ *                           como pacote MSIX, o que fica em AppData (a
+ *                           temporária inclusa) pode ser desviado pra área
+ *                           do pacote — aí o teste não acharia a porta
  *
  * Uso local (Linux; sem janela na tela, com o mutter headless do GNOME):
  *   mutter --headless --wayland --no-x11 --wayland-display=kami-e2e --virtual-monitor 2000x1200 &
@@ -68,7 +73,7 @@ const NATIVE_DRIVER = process.env.KAMI_E2E_NATIVE_DRIVER || "";
 const PYTHON = process.env.KAMI_E2E_PYTHON || (IS_WINDOWS ? "python" : "python3");
 const OUT = resolve(process.env.KAMI_E2E_OUT || "e2e-output");
 const RAPIDO = process.env.KAMI_E2E_RAPIDO === "1";
-const DATA_DIR = mkdtempSync(join(tmpdir(), "kami-e2e-"));
+const DATA_DIR = mkdtempSync(join(process.env.KAMI_E2E_DADOS || tmpdir(), "kami-e2e-"));
 // Linux: casa descartável do app do teste (ver o topo)
 const HOME_E2E = IS_WINDOWS ? null : mkdtempSync(join(tmpdir(), "kami-e2e-home-"));
 const APP_ENV = {

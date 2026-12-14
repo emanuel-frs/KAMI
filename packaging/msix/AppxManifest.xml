@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  LOJA-01: manifesto do pacote MSIX da Microsoft Store ("Kami Desktop").
+  scripts/gerar_msix.ps1 troca @VERSAO@ pela versão de 4 partes
+  (2.2.0 vira 2.2.0.0; a Store exige a última parte 0) e monta o pacote.
+
+  A identidade vem do Partner Center (M1) e tem que ser IGUAL lá e aqui,
+  com maiúsculas e minúsculas. A Store re-assina o pacote com o certificado
+  dela, então nenhum certificado nosso vai pra loja. No CI, o pacote de
+  teste é assinado com um certificado descartável cujo sujeito é o mesmo
+  Publisher (o Windows recusa se não for).
+
+  runFullTrust: o Kami é um app desktop comum (janela + backend local),
+  não um app UWP. É uma capacidade restrita: a submissão pede justificativa.
+
+  O alias kami-desktop.exe abre o app COM a identidade do pacote a partir
+  de um caminho comum (o e2e do CI usa isso; quem instala pela Store não
+  precisa saber dele).
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap3 desktop rescap">
+
+  <Identity
+    Name="emanuel-frs.KamiDesktop"
+    Publisher="CN=7860A6E5-22DE-46E1-A489-8D2EE1AC9E3F"
+    Version="@VERSAO@"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>Kami Desktop</DisplayName>
+    <PublisherDisplayName>emanuel-frs</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <!-- 19041 = Windows 10 2004: arquivo novo em AppData vai pra área do
+         pacote e o que já existe é alterado no lugar (comportamento do 1903+) -->
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="pt-BR" />
+    <Resource Language="en-US" />
+  </Resources>
+
+  <Applications>
+    <Application Id="Kami" Executable="kami.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="Kami Desktop"
+        Description="Sistema pessoal de organização gamificada, local-first."
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png" />
+      <Extensions>
+        <uap3:Extension Category="windows.appExecutionAlias" EntryPoint="Windows.FullTrustApplication" Executable="kami.exe">
+          <uap3:AppExecutionAlias>
+            <desktop:ExecutionAlias Alias="kami-desktop.exe" />
+          </uap3:AppExecutionAlias>
+        </uap3:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>
