@@ -857,13 +857,13 @@ jobs:
       # teste fica fora de AppData (KAMI_E2E_DADOS), que o pacote desvia
       - name: End-to-end test of the packaged app
         id: e2e
-        continue-on-error: true
         shell: pwsh
         run: |
           $env:KAMI_E2E_APP = Join-Path $env:LOCALAPPDATA "Microsoft\WindowsApps\kami-desktop.exe"
           $env:KAMI_E2E_NATIVE_DRIVER = Join-Path $PWD "msedgedriver.exe"
           $env:KAMI_E2E_PYTHON = "python"
           $env:KAMI_E2E_DADOS = $env:RUNNER_TEMP
+          $env:KAMI_E2E_PACOTE = "1"
           $env:KAMI_E2E_OUT = Join-Path $env:RUNNER_TEMP "msix\e2e"
           node tests/e2e/kami-e2e.mjs
 

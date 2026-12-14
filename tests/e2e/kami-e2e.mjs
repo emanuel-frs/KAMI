@@ -48,6 +48,10 @@
  *   KAMI_E2E_PYTHON         python pra rodar o seed (padrão: python3 / python no Windows)
  *   KAMI_E2E_OUT            pasta dos prints e do log (padrão: ./e2e-output)
  *   KAMI_E2E_RAPIDO         "1": um tamanho de janela só (pra iterar no teste)
+ *   KAMI_E2E_PACOTE         "1": o app é o do pacote MSIX (LOJA-01). O início com
+ *                           o sistema pelo registro não vale lá dentro (o HKCU
+ *                           do pacote é virtualizado); as checagens dele ficam
+ *                           de fora até o LOJA-02 trocar por StartupTask
  *   KAMI_E2E_DADOS          onde criar a pasta de dados do teste (padrão: a
  *                           pasta temporária). LOJA-01: no app instalado
  *                           como pacote MSIX, o que fica em AppData (a
@@ -73,6 +77,7 @@ const NATIVE_DRIVER = process.env.KAMI_E2E_NATIVE_DRIVER || "";
 const PYTHON = process.env.KAMI_E2E_PYTHON || (IS_WINDOWS ? "python" : "python3");
 const OUT = resolve(process.env.KAMI_E2E_OUT || "e2e-output");
 const RAPIDO = process.env.KAMI_E2E_RAPIDO === "1";
+const PACOTE = process.env.KAMI_E2E_PACOTE === "1";
 const DATA_DIR = mkdtempSync(join(process.env.KAMI_E2E_DADOS || tmpdir(), "kami-e2e-"));
 // Linux: casa descartável do app do teste (ver o topo)
 const HOME_E2E = IS_WINDOWS ? null : mkdtempSync(join(tmpdir(), "kami-e2e-home-"));
@@ -335,7 +340,8 @@ async function main() {
     await wd.execute("return window.__TAURI__.core.invoke('aplicar_icone_tema', { preenchimento: null, contorno: null })");
     if (IS_WINDOWS) {
       const icone = ps(`(New-Object -ComObject WScript.Shell).CreateShortcut("${LNK}").IconLocation`);
-      if (!/kami\.exe,0$/i.test(icone)) fail(`desligar não devolveu o ícone do executável ao atalho: ${icone}`);
+      // no pacote o atalho aponta pro alias kami-desktop.exe (LOJA-01)
+      if (!/kami(-desktop)?\.exe,0$/i.test(icone)) fail(`desligar não devolveu o ícone do executável ao atalho: ${icone}`);
       else log("desligar devolveu o ícone padrão ao atalho");
       ps(`Remove-Item "${LNK}" -ErrorAction SilentlyContinue`);
     }
@@ -875,7 +881,8 @@ async function main() {
       const f = readdirSync(pasta).map((n) => readFileSync(join(pasta, n), "utf8")).find((t) => t.includes(APP));
       return f || null;
     };
-    await etapa("iniciar com o sistema: entrada criada e removida", async () => {
+    if (PACOTE) log("iniciar com o sistema: fora no pacote MSIX até o LOJA-02 (StartupTask)");
+    else await etapa("iniciar com o sistema: entrada criada e removida", async () => {
       await invoke("janela_definir", { campo: "iniciar_com_sistema", valor: true });
       const criada = entrada();
       if (!criada) throw new Error("nenhuma entrada de início com o sistema apontando pro app");
@@ -901,7 +908,7 @@ async function main() {
       const lancador = HOME_E2E && join(HOME_E2E, ".local", "share", "applications", "Kami.desktop");
       await invoke("janela_definir", { campo: "iniciar_com_sistema", valor: true });
       const onde = await wd.execute("return window.__TAURI__.core.invoke('aplicar_icone_tema', { preenchimento: '#e08fa0', contorno: '#000000' })");
-      if (!entrada()) throw new Error("o início com o sistema não ligou antes de remover");
+      if (!PACOTE && !entrada()) throw new Error("o início com o sistema não ligou antes de remover");
 
       await clicar("#btn-open-settings");
       await waitFor("configurações", () => visivel('.cfg-tab[data-tab="backup"]'), { timeout: 5000 });
@@ -915,7 +922,7 @@ async function main() {
       await waitFor("a confirmação", () => visivel("#cm-confirm-btn"), { timeout: 5000 });
       await clicar("#cm-confirm-btn").catch(() => {}); // o app fecha no meio
       await waitFor("a pasta de dados apagada", () => !existsSync(DATA_DIR), { timeout: 30000 });
-      if (entrada()) throw new Error("o início com o sistema ficou");
+      if (!PACOTE && entrada()) throw new Error("o início com o sistema ficou");
       if (onde?.includes("lançador") && existsSync(lancador)) throw new Error(`o lançador com o ícone da cor ficou: ${lancador}`);
       if (IS_WINDOWS && noCofre()) throw new Error("a chave das senhas ficou no cofre");
       // SEG-08: a chave do banco cifrado (fica no cofre depois de desligar a cifra) sai junto
