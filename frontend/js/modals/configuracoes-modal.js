@@ -123,7 +123,7 @@ import {
 import { buildSegurancaPanel, wireSegurancaTab } from "./configuracoes/seguranca.js";
 import { buildAssistentePanel, wireAssistenteTab, carregarAssistente, abrirGuiaAssistente, fecharForm as fecharFormAssistente } from "./configuracoes/assistente.js";
 import { buildBackupPanel, wireBackupTab } from "./configuracoes/backup.js";
-import { buildSobrePanel, wireSobreTab } from "./configuracoes/sobre.js";
+import { buildSobrePanel, wireSobreTab, abrirSobre } from "./configuracoes/sobre.js";
 import { carregarCopias } from "./configuracoes/copias.js";
 import { estado } from "./configuracoes/estado.js";
 
@@ -248,7 +248,7 @@ function wireModal(wrap) {
  *   Default "aparencia" (primeira aba). backup-reminder.js passa
  *   "backup" explicitamente pra levar direto à seção de export.
  */
-export async function openConfiguracoesModal(tabId = "aparencia", { guia = false } = {}) {
+export async function openConfiguracoesModal(tabId = "aparencia", { guia = false, relato = null } = {}) {
   estado.modalEl = estado.modalEl || buildModal();
 
   switchTab(estado.modalEl, tabs().some((t) => t.id === tabId) ? tabId : "aparencia");
@@ -297,6 +297,7 @@ export async function openConfiguracoesModal(tabId = "aparencia", { guia = false
 
   estado.modalEl.classList.add("open");
   if (tabId === "backup") carregarCopias(estado.modalEl); // CONF-08 (aberto direto na aba, sem o clique)
+  if (tabId === "sobre") abrirSobre(estado.modalEl, relato); // P-207: "relatar esta resposta" do assistente
   // IA-01: formulário de provedor nunca sobrevive de uma abertura pra outra
   // (chave digitada pela metade); aberta direto na aba, carrega sem o clique
   fecharFormAssistente(estado.modalEl);

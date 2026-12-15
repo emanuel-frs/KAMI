@@ -26,7 +26,7 @@ Textos para colar: [LISTAGEM.md](./LISTAGEM.md) (listagem) e
 | WACK | no resumo do mesmo job: resultado geral **PASS** (o teste opcional "Blocked executables" dá ✗ e é esperado — ver MANUTENCAO › M4) |
 | Política de privacidade no ar | `https://emanuel-frs.github.io/KAMI/privacidade.html` abre (só depois do merge na `main`) |
 | Capturas | `docs/loja/capturas/pt-BR/` e `docs/loja/capturas/en-US/` |
-| P-207 decidido | Botão "relatar esta resposta" no assistente (ver REVISOR.md › Pendente) |
+| Relato da IA (11.16) | ✅ "relatar esta resposta" em cada resposta do assistente (P-207). Entra a partir da 2.2.0: submeta essa versão ou uma mais nova |
 
 A submissão pode ser salva e continuada depois; nada vai ao ar enquanto
 você não clicar em **Submit to the Store**, e mesmo assim o item 6 abaixo

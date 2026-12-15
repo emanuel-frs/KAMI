@@ -25,7 +25,7 @@ FINANCIAL INFORMATION (policy 10.8.3)
 Kami never requires financial account information. The finance screens are a manual ledger: the user types names (e.g. "My bank") and amounts. There is no bank, card or payment connection, no card or account numbers are requested, and no purchases happen in the app. Finances are one of five optional areas; the app works fully without them.
 
 OPTIONAL FEATURES (OFF BY DEFAULT)
-- AI assistant (generative AI, disclosed in the listing): disabled until the user configures their own provider in Settings > Assistant (cloud providers with the user's own API key, or a local model through Ollama / LM Studio). No key ships with the app. The assistant only proposes changes in a preview the user must apply. Users can report inappropriate output from Settings > About > "report a bug or share an idea" (sent by email or GitHub issue).
+- AI assistant (generative AI, disclosed in the listing): disabled until the user configures their own provider in Settings > Assistant (cloud providers with the user's own API key, or a local model through Ollama / LM Studio). No key ships with the app. The assistant only proposes changes in a preview the user must apply. Every assistant response has a "report this response" link: it opens the report form (Settings > About) prefilled with that response and the question that produced it, and the user sends it by email or GitHub issue after reviewing it.
 - Email (IMAP, read-only), GitHub repository status and web search: only after the user adds their own account or key.
 - "Install Ollama" (Settings > Assistant > AI on this computer): only on explicit click, to run the assistant fully offline. It downloads the official installer from Ollama's GitHub releases, verifies its SHA-256 and its Ollama Authenticode signature, and installs per user. It is not offered anywhere else.
 
@@ -66,8 +66,9 @@ Contact: kami.feedback@gmail.com
 > listagem): desligado até a pessoa configurar o próprio provedor
 > (nuvem com a chave dela, ou modelo local via Ollama/LM Studio); nenhuma
 > chave vem no app; ele só propõe numa prévia que a pessoa aplica;
-> conteúdo impróprio se relata em configurações › sobre › "relatar um erro
-> ou dar uma ideia" (e-mail ou issue no GitHub). E-mail (IMAP, só
+> toda resposta tem "relatar esta resposta", que abre o relato de
+> configurações › sobre já preenchido com a resposta e a pergunta que a
+> gerou; a pessoa confere e envia por e-mail ou issue no GitHub. E-mail (IMAP, só
 > leitura), GitHub e busca: só depois de a pessoa cadastrar a conta ou a
 > chave. "Instalar o Ollama": só com clique explícito, para rodar o
 > assistente sem internet; baixa o instalador oficial da release do
@@ -112,10 +113,5 @@ Kami Desktop is a full-trust desktop (Win32) application built with Tauri; the w
 
 ## Pendente antes de submeter
 
-- **Relato de conteúdo da IA (11.16):** hoje o caminho é o "relatar um
-  erro ou dar uma ideia" de configurações › sobre. A regra pede "um meio
-  de relatar conteúdo impróprio ao desenvolvedor" — isso atende no
-  limite. Um botão "relatar esta resposta" em cada resposta do assistente
-  deixaria isso claro para o certificador (decisão P-207).
 - O link da política só funciona depois que `docs/privacidade.html`
   chegar na `main` (o GitHub Pages publica a pasta `docs/` da `main`).

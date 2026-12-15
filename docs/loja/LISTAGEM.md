@@ -41,7 +41,7 @@ O QUE TEM
 • Acessível pelo teclado e por leitor de tela, com zoom de toda a interface.
 
 OPCIONAL (DESLIGADO ATÉ VOCÊ LIGAR)
-• Assistente de IA generativa: um chat que responde sobre os seus dados e propõe ações numa prévia que você revisa antes de aplicar. Usa um provedor escolhido por você, na nuvem ou no seu computador (com Ollama ou LM Studio nada sai da máquina). Você decide o que ele pode ler e vê tudo o que foi enviado. Nenhuma chave vem com o app.
+• Assistente de IA generativa: um chat que responde sobre os seus dados e propõe ações numa prévia que você revisa antes de aplicar. Usa um provedor escolhido por você, na nuvem ou no seu computador (com Ollama ou LM Studio nada sai da máquina). Você decide o que ele pode ler e vê tudo o que foi enviado; uma resposta imprópria se relata com um clique. Nenhuma chave vem com o app.
 • Leitura do seu e-mail (IMAP), status dos seus repositórios do GitHub e busca na web.
 
 SEGURANÇA E BACKUP
@@ -156,7 +156,7 @@ WHAT'S INSIDE
 • Works with the keyboard and screen readers, with zoom for the whole interface.
 
 OPTIONAL (OFF UNTIL YOU TURN IT ON)
-• Generative AI assistant: a chat that answers about your data and proposes actions in a preview you review before applying. It uses a provider you choose, in the cloud or on your computer (with Ollama or LM Studio nothing leaves your machine). You decide what it can read and see everything that was sent. No key ships with the app.
+• Generative AI assistant: a chat that answers about your data and proposes actions in a preview you review before applying. It uses a provider you choose, in the cloud or on your computer (with Ollama or LM Studio nothing leaves your machine). You decide what it can read and see everything that was sent, and you can report an inappropriate response with one click. No key ships with the app.
 • Reading your email (IMAP), the status of your GitHub repositories, and web search.
 
 SECURITY AND BACKUP
