@@ -548,7 +548,7 @@ function goalCardHtml(goal) {
       <div class="card-body">
         <div class="goal-tags">
           <span class="goal-type-tag">${goalTypeLabels()[goal.type] || goal.type}</span>
-          <span class="goal-weight-tag goal-weight-${goal.weight}">${goal.weight}</span>
+          <span class="goal-weight-tag goal-weight-${goal.weight}">${GOAL_WEIGHT_XP_MULT[goal.weight] ? t(`metas.${goal.weight}`) : escapeHtml(goal.weight)}</span>
         </div>
         <div class="bar-track"><div class="bar-fill${isDone ? " alt" : ""}" style="width:${pct}%;"></div></div>
         <div class="goal-values">

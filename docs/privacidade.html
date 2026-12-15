@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Kami · Política de privacidade / Privacy policy</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: #080808;
+      color: #ededed;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 18px;
+      background:
+        linear-gradient(#ffffff08 1px, transparent 1px),
+        linear-gradient(90deg, #ffffff08 1px, transparent 1px),
+        #080808;
+      background-size: 32px 32px;
+    }
+    main {
+      width: min(100%, 820px);
+      margin: 0 auto;
+      padding: clamp(24px, 6vw, 56px);
+      border: 1px solid #555;
+      background: #080808;
+      box-shadow: 8px 8px 0 #1d1d1d;
+    }
+    a, .accent { color: #b6ff5c; }
+    a:focus-visible { outline: 2px solid #b6ff5c; outline-offset: 3px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.6rem, 6vw, 2.6rem); letter-spacing: -0.05em; }
+    h2 { margin: 40px 0 8px; font-size: 1.15rem; color: #b6ff5c; }
+    h3 { margin: 24px 0 6px; font-size: 1rem; }
+    p, li, td, th { color: #c8c8c8; line-height: 1.65; }
+    ul { padding-left: 1.2em; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.9rem; }
+    th, td { border: 1px solid #333; padding: 8px; text-align: left; vertical-align: top; }
+    th { color: #ededed; background: #111; }
+    code { color: #ededed; overflow-wrap: anywhere; }
+    .idiomas { display: flex; gap: 16px; justify-content: flex-end; margin: -8px 0 16px; font-size: 0.9rem; }
+    .data { color: #8a8a8a; font-size: 0.9rem; }
+    .resumo { border: 1px solid #b6ff5c; padding: 4px 18px; margin: 20px 0; }
+    hr { border: 0; border-top: 1px solid #333; margin: 56px 0; }
+    footer { margin-top: 40px; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav class="idiomas" aria-label="idioma / language">
+      <a href="#pt" hreflang="pt-BR">português</a>
+      <a href="#en" hreflang="en">English</a>
+    </nav>
+
+    <!-- ── português ─────────────────────────────────────────────── -->
+    <article id="pt" lang="pt-BR">
+      <h1>Política de privacidade do Kami</h1>
+      <p class="data">Última atualização: 15 de dezembro de 2026</p>
+
+      <div class="resumo">
+        <p><strong>Resumo:</strong> o Kami guarda os seus dados só no seu computador. Não existe conta,
+        servidor do Kami, telemetria nem anúncio, e o desenvolvedor não recebe nenhum dado seu. O app
+        só fala com a internet quando você liga uma integração (e-mail, GitHub, busca, assistente de
+        IA) ou pede uma ação que precisa dela; no instalador <code>.exe</code> e no Linux, também para
+        procurar atualizações (dá para desligar).</p>
+      </div>
+
+      <h2>A quem esta política se aplica</h2>
+      <p>Ao aplicativo Kami em todas as formas de instalação: o <strong>Kami Desktop</strong> da
+      Microsoft Store, o instalador do Windows (<code>.exe</code>) e os pacotes para Linux publicados
+      em <a href="https://github.com/emanuel-frs/KAMI">github.com/emanuel-frs/KAMI</a>. O Kami é um
+      projeto pessoal mantido por uma pessoa (editor: <strong>emanuel-frs</strong>).</p>
+
+      <h2>Onde ficam os seus dados</h2>
+      <p>Tudo o que você registra (finanças, metas, estudos, carreira, notas, hábitos, lembretes,
+      calendário, conversas com o assistente) fica num banco de dados no seu computador:</p>
+      <ul>
+        <li><strong>Kami Desktop (Microsoft Store):</strong> na pasta do app que o Windows cria para
+        ele. <strong>Desinstalar o Kami Desktop apaga essa pasta e os seus dados.</strong> Para ter uma
+        cópia que sobreviva, escolha no app uma pasta extra para as cópias automáticas (um pendrive,
+        um HD externo ou uma pasta sincronizada) ou exporte um backup.</li>
+        <li><strong>Instalador do Windows:</strong> <code>%APPDATA%\kami</code>.</li>
+        <li><strong>Linux:</strong> <code>~/.local/share/kami</code>.</li>
+      </ul>
+      <p>Senhas e tokens que você cadastra (senha de app do e-mail, token do GitHub, chave da busca,
+      chaves de IA) ficam cifrados, com a chave guardada no cofre do sistema (Gerenciador de
+      Credenciais do Windows ou Secret Service no Linux). Opcionalmente, o banco inteiro pode ser
+      cifrado e o app pode exigir um PIN para abrir.</p>
+      <p>O Kami não pede dados bancários. Contas, cartões e lançamentos são nomes e valores que você
+      mesmo digita; o app não se conecta a banco, cartão nem serviço de pagamento.</p>
+
+      <h2>O que sai do seu computador, e quando</h2>
+      <p>No Kami Desktop, nada sai por padrão. No instalador <code>.exe</code> e no Linux, a única exceção é a procura de atualizações, que vem ligada e dá para desligar. Cada item abaixo só acontece quando você liga ou pede:</p>
+      <table>
+        <thead><tr><th>Destino</th><th>Quando</th><th>O que é enviado</th></tr></thead>
+        <tbody>
+          <tr><td>Seu provedor de e-mail (IMAP)</td><td>se você cadastrar uma conta de e-mail: ao cadastrar, quando você clica em sincronizar e, sozinho, a cada 5 minutos enquanto o Kami está aberto, para todas as contas</td><td>usuário e senha de app, por conexão cifrada, para ler as 20 mensagens mais recentes da caixa de entrada; elas ficam só no seu computador. A caixa é aberta só para leitura: nada muda no servidor, nem a marcação de lida</td></tr>
+          <tr><td>Seu provedor de e-mail (SMTP), para <code>kami.feedback@gmail.com</code></td><td>só quando você envia um relato de erro ou ideia pelo app</td><td>a mensagem que você escreveu (ao relatar uma resposta do assistente, ela já vem com a resposta e a sua pergunta, que você pode editar) e, se você marcar, um diagnóstico técnico sem dados pessoais (você confere antes)</td></tr>
+          <tr><td><code>api.github.com</code></td><td>se você cadastrar repositórios ou um token do GitHub</td><td>os nomes dos repositórios e o token</td></tr>
+          <tr><td><code>api.tavily.com</code></td><td>se você cadastrar uma chave de busca: ao salvar a chave (uma busca de teste com a palavra “teste”) e a cada busca</td><td>as suas buscas e a chave</td></tr>
+          <tr><td>O provedor de IA que você escolher</td><td>ao configurar (listar os modelos e testar a conexão) e, com o assistente ligado, a cada pergunta</td><td>ao configurar, só a chave. Em cada pergunta: as instruções do Kami, a sua mensagem, as anteriores da mesma conversa e os dados que o assistente consultou nas áreas que você liberou — números e resumos, mas também trechos como o texto de notas encontradas numa busca, descrições de lançamentos, links, itens da caixa de entrada e nomes de repositórios. Nos dados consultados, e-mails, números de cartão, documentos (CPF/CNPJ), contas bancárias, chaves, senhas e telefones são removidos antes. Na mensagem que você digita, saem só números de cartão, CPF/CNPJ, IBAN e agência + conta; o resto vai como você escreveu. Com um modelo no seu computador (Ollama, LM Studio), a conversa não sai dele</td></tr>
+          <tr><td>GitHub do Ollama (no Windows) ou <code>ollama.com</code> (no Linux, pelo instalador oficial), e o registro de modelos do Ollama</td><td>só quando você clica para instalar o Ollama ou baixar um modelo</td><td>nada seu: só o pedido do arquivo (e o nome do modelo)</td></tr>
+          <tr><td><code>github.com</code> (Releases do Kami)</td><td>só no instalador <code>.exe</code> e no Linux: um minuto depois de abrir e uma vez por dia (vem ligado; desliga em configurações › sobre) e, quando você clica em “atualizar agora”, o download da versão nova. O Kami Desktop não faz nada disso: quem atualiza é a Microsoft Store</td><td>só o pedido do arquivo de versões e, ao atualizar, do instalador, sem nada seu</td></tr>
+          <tr><td>Links que você abre</td><td>quando você clica num link</td><td>o link abre no seu navegador</td></tr>
+        </tbody>
+      </table>
+      <p>Em todos esses pedidos, o serviço do outro lado vê o seu endereço IP, como em qualquer acesso
+      à internet. O que você envia a esses serviços segue a política de privacidade de cada um.</p>
+      <p>O Ollama e o LM Studio são programas de outras empresas, instalados no seu computador e com
+      política de privacidade própria. Eles podem se conectar à internet por conta própria (por
+      exemplo, para procurar atualizações deles), fora do controle do Kami.</p>
+
+      <h2>Assistente de IA</h2>
+      <p>O assistente é opcional e começa desligado; nenhuma chave vem com o app. Você escolhe o
+      provedor (na nuvem ou no seu computador), quais áreas ele pode ler e pode ver no app tudo o que
+      foi enviado. O assistente não grava nada sozinho: ele só propõe, e você aplica. As conversas
+      ficam só no seu computador e são apagadas depois do prazo que você escolher. Detalhes em
+      <a href="https://github.com/emanuel-frs/KAMI/blob/main/SECURITY.md#assistente-de-ia">SECURITY.md</a>.</p>
+
+      <h2>Microsoft Store</h2>
+      <p>Se você instalou pela Microsoft Store, a Microsoft trata os dados da compra, da instalação e
+      dos relatórios de falha do Windows conforme a
+      <a href="https://privacy.microsoft.com/privacystatement">Declaração de Privacidade da Microsoft</a>.
+      O desenvolvedor vê no painel da Store apenas números agregados (instalações, avaliações,
+      falhas), sem acesso aos seus dados no Kami.</p>
+
+      <h2>Relatos de erro e contato</h2>
+      <p>Um relato só é enviado quando você clica em enviar: pela sua conta de e-mail ligada no Kami,
+      pelo seu programa de e-mail (o Kami só abre a mensagem pronta, e você envia de lá) ou por uma
+      issue no GitHub (que é pública). Eu uso o que você mandar só para responder e
+      corrigir o Kami.</p>
+
+      <h2>Crianças</h2>
+      <p>O Kami não é direcionado a crianças e não coleta dados de ninguém, em nenhuma idade.</p>
+
+      <h2>Os seus direitos</h2>
+      <p>Como os dados ficam só com você, você os controla diretamente: exportar (com ou sem senha,
+      num formato documentado), apagar tudo pelas configurações ou desinstalar. Não há dados seus em
+      servidores do Kami para pedir acesso ou exclusão. Dúvidas sobre esta política, inclusive com
+      base na LGPD ou no GDPR, podem ser enviadas para o contato abaixo.</p>
+
+      <h2>Mudanças nesta política</h2>
+      <p>Esta página é versionada no repositório público do Kami. Qualquer mudança aparece no
+      histórico e muda a data no topo.</p>
+
+      <h2>Contato</h2>
+      <p>E-mail: <a href="mailto:kami.feedback@gmail.com">kami.feedback@gmail.com</a> · Issues:
+      <a href="https://github.com/emanuel-frs/KAMI/issues">github.com/emanuel-frs/KAMI/issues</a></p>
+    </article>
+
+    <hr>
+
+    <!-- ── English ───────────────────────────────────────────────── -->
+    <article id="en" lang="en">
+      <h1>Kami privacy policy</h1>
+      <p class="data">Last updated: December 15, 2026</p>
+
+      <div class="resumo">
+        <p><strong>Summary:</strong> Kami keeps your data only on your computer. There is no account,
+        no Kami server, no telemetry and no ads, and the developer receives none of your data. The app
+        only goes online when you turn on an integration (email, GitHub, search, AI assistant) or ask
+        for an action that needs it; in the <code>.exe</code> installer and on Linux, also to check for
+        updates (can be turned off).</p>
+      </div>
+
+      <h2>Who this policy covers</h2>
+      <p>The Kami app in every way it can be installed: <strong>Kami Desktop</strong> from the
+      Microsoft Store, the Windows installer (<code>.exe</code>) and the Linux packages published at
+      <a href="https://github.com/emanuel-frs/KAMI">github.com/emanuel-frs/KAMI</a>. Kami is a personal
+      project maintained by one person (publisher: <strong>emanuel-frs</strong>).</p>
+
+      <h2>Where your data lives</h2>
+      <p>Everything you record (finances, goals, studies, career, notes, habits, reminders, calendar,
+      assistant conversations) is kept in a database on your computer:</p>
+      <ul>
+        <li><strong>Kami Desktop (Microsoft Store):</strong> in the app folder Windows creates for it.
+        <strong>Uninstalling Kami Desktop deletes that folder and your data.</strong> To keep a copy that
+        survives, pick an extra folder for the automatic copies in the app (a USB drive, an external
+        disk or a synced folder) or export a backup.</li>
+        <li><strong>Windows installer:</strong> <code>%APPDATA%\kami</code>.</li>
+        <li><strong>Linux:</strong> <code>~/.local/share/kami</code>.</li>
+      </ul>
+      <p>Passwords and tokens you add (email app password, GitHub token, search key, AI keys) are
+      encrypted, with the key kept in the system vault (Windows Credential Manager or the Linux Secret
+      Service). Optionally, the whole database can be encrypted and the app can require a PIN to open.</p>
+      <p>Kami doesn't ask for banking details. Accounts, cards and transactions are names and amounts
+      you type yourself; the app doesn't connect to any bank, card or payment service.</p>
+
+      <h2>What leaves your computer, and when</h2>
+      <p>In Kami Desktop, nothing leaves by default. In the <code>.exe</code> installer and on Linux, the only exception is the update check, which is on by default and can be turned off. Each item below only happens when you turn it on or ask for it:</p>
+      <table>
+        <thead><tr><th>Destination</th><th>When</th><th>What is sent</th></tr></thead>
+        <tbody>
+          <tr><td>Your email provider (IMAP)</td><td>if you add an email account: when you add it, when you click sync and, on its own, every 5 minutes while Kami is open, for all accounts</td><td>username and app password, over an encrypted connection, to read the 20 most recent inbox messages; they stay only on your computer. The mailbox is opened read-only: nothing changes on the server, not even the read status</td></tr>
+          <tr><td>Your email provider (SMTP), to <code>kami.feedback@gmail.com</code></td><td>only when you send a bug report or idea from the app</td><td>the message you wrote (when you report an assistant response, it starts with that response and your question, which you can edit) and, if you tick it, a technical diagnostic with no personal data (you review it first)</td></tr>
+          <tr><td><code>api.github.com</code></td><td>if you add GitHub repositories or a token</td><td>the repository names and the token</td></tr>
+          <tr><td><code>api.tavily.com</code></td><td>if you add a search key: when you save the key (one test search for the word “teste”) and on each search</td><td>your searches and the key</td></tr>
+          <tr><td>The AI provider you choose</td><td>when you set it up (listing models and testing the connection) and, with the assistant on, on each question</td><td>when setting up, only the key. On each question: Kami's instructions, your message, the earlier ones in the same conversation and the data the assistant looked up in the areas you allowed — numbers and summaries, but also excerpts such as the text of notes found by a search, entry descriptions, links, inbox items and repository names. In the looked-up data, emails, card numbers, ID numbers (CPF/CNPJ), bank accounts, keys, passwords and phone numbers are removed first. In the message you type, only card numbers, CPF/CNPJ, IBAN and branch + account numbers are removed; the rest goes as you wrote it. With a model on your computer (Ollama, LM Studio), the conversation doesn't leave it</td></tr>
+          <tr><td>Ollama's GitHub (on Windows) or <code>ollama.com</code> (on Linux, through the official installer), and Ollama's model registry</td><td>only when you click to install Ollama or download a model</td><td>nothing of yours: only the file request (and the model name)</td></tr>
+          <tr><td><code>github.com</code> (Kami Releases)</td><td>only in the <code>.exe</code> installer and on Linux: one minute after startup and once a day (on by default; turn it off in Settings › About) and, when you click “update now”, the download of the new version. Kami Desktop doesn't do any of this: the Microsoft Store handles its updates</td><td>only the request for the version file and, when updating, for the installer, with nothing of yours</td></tr>
+          <tr><td>Links you open</td><td>when you click a link</td><td>the link opens in your browser</td></tr>
+        </tbody>
+      </table>
+      <p>In all of these requests, the service on the other side sees your IP address, as with any
+      internet access. What you send to these services is subject to each one's privacy policy.</p>
+      <p>Ollama and LM Studio are third-party programs, installed on your computer and with their own
+      privacy policies. They may connect to the internet on their own (for example, to check for
+      their own updates), outside Kami's control.</p>
+
+      <h2>AI assistant</h2>
+      <p>The assistant is optional and starts off; no key ships with the app. You choose the provider
+      (in the cloud or on your computer) and which areas it can read, and you can see in the app
+      everything that was sent. The assistant never saves anything on its own: it only proposes, and
+      you apply. Conversations stay only on your computer and are deleted after the period you choose.
+      Details in <a href="https://github.com/emanuel-frs/KAMI/blob/main/SECURITY.md#assistente-de-ia">SECURITY.md</a>
+      (Portuguese).</p>
+
+      <h2>Microsoft Store</h2>
+      <p>If you installed from the Microsoft Store, Microsoft handles purchase, installation and Windows
+      error-report data under the
+      <a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>. The
+      developer only sees aggregate numbers in the Store dashboard (installs, ratings, crashes), with
+      no access to your data in Kami.</p>
+
+      <h2>Bug reports and contact</h2>
+      <p>A report is only sent when you click send: through the email account you connected to Kami,
+      through your email program (Kami only opens the ready message, and you send it from there) or
+      through a GitHub issue (which is public). I use what you send only to reply and to fix Kami.</p>
+
+      <h2>Children</h2>
+      <p>Kami isn't directed at children and doesn't collect data from anyone, of any age.</p>
+
+      <h2>Your rights</h2>
+      <p>Since your data stays with you, you control it directly: export it (with or without a
+      password, in a documented format), delete everything from the settings, or uninstall. There is
+      no data of yours on Kami servers to request access to or deletion of. Questions about this
+      policy, including under the GDPR or Brazil's LGPD, can be sent to the contact below.</p>
+
+      <h2>Changes to this policy</h2>
+      <p>This page is versioned in Kami's public repository. Any change shows up in the history and
+      updates the date at the top.</p>
+
+      <h2>Contact</h2>
+      <p>Email: <a href="mailto:kami.feedback@gmail.com">kami.feedback@gmail.com</a> · Issues:
+      <a href="https://github.com/emanuel-frs/KAMI/issues">github.com/emanuel-frs/KAMI/issues</a></p>
+    </article>
+
+    <footer>
+      <a href="./">Kami</a> ·
+      <a href="https://github.com/emanuel-frs/KAMI">github.com/emanuel-frs/KAMI</a>
+    </footer>
+  </main>
+</body>
+</html>

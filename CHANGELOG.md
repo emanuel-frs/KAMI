@@ -4,6 +4,22 @@ Todas as mudanças notáveis do Kami são documentadas aqui.
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 versionamento por [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [2.2.0] - 2026-12-15
+
+_O Kami fica pronto para a Microsoft Store, como "Kami Desktop", instalado e atualizado pela própria Store; ele chega lá depois da certificação da Microsoft. Quem usa o instalador do site ou o Linux recebe a correção do e-mail, as traduções que faltavam e o "relatar esta resposta" no assistente._
+
+### Novo
+- Kami Desktop, a edição do Kami para a Microsoft Store: o mesmo app, instalado e atualizado pela Store. Os dados ficam na pasta do app, que o Windows apaga ao desinstalar; no primeiro uso, o Kami sugere uma pasta extra para as cópias automáticas (um pendrive ou uma pasta sincronizada) e explica por quê
+- Kami Desktop: se você já usava o Kami do instalador do site, os seus dados são copiados uma única vez, só com o Kami antigo fechado. A cópia é tudo ou nada (se falhar, avisa e deixa tentar de novo), nunca sobrescreve o que já está no Kami Desktop e não altera os arquivos originais
+- Kami Desktop: "iniciar com o Windows" usa o recurso de inicialização da própria Store, e configurações › sobre explica que as atualizações vêm por ela
+- assistente: "relatar esta resposta" em cada resposta abre o relato de configurações › sobre já preenchido com a resposta, a sua pergunta e o provedor. Nada é enviado antes de você conferir e clicar em enviar
+- política de privacidade publicada em português e inglês, com tudo o que sai do seu computador e quando: https://emanuel-frs.github.io/KAMI/privacidade.html (link também no rodapé da página de download)
+
+### Corrigido
+- e-mail: sincronizar a caixa de entrada marcava no servidor as mensagens mais recentes como lidas — elas apareciam lidas também no webmail e no celular. Agora o Kami abre a caixa só para leitura e não muda nada no servidor. As mensagens que já tinham sido marcadas como lidas antes continuam lidas
+- traduções: o peso das metas ("alto", "épico"), o "+ nota" das notas vinculadas e o status no calendário ("pendente", "paga") apareciam em português nos outros idiomas
+
+
 ## [2.1.1] - 2026-12-14
 
 _Instalação no Linux por um comando e uma correção de segurança numa biblioteca do app; nada muda no uso._

@@ -586,11 +586,12 @@ function botaoAcao(acao, chave) {
   return b;
 }
 
-/** Copiar em toda resposta; continuar/refazer só na última (é o que o
- *  backend sabe refazer), e nunca enquanto outra está chegando. */
+/** Copiar e relatar em toda resposta; continuar/refazer só na última (é
+ *  o que o backend sabe refazer), e nunca enquanto outra está chegando. */
 function noAcoes(m, i) {
   const botoes = [];
   if (m.texto) botoes.push(botaoAcao("copiar", "assistente.chat.copiar"));
+  if (m.texto) botoes.push(botaoAcao("relatar", "assistente.chat.relatar"));
   if (i === mensagens.length - 1 && conversaId && !enviando) {
     if (m.interrompida && m.texto) botoes.push(botaoAcao("continuar", "assistente.chat.continuar"));
     // refazer apagaria o cartão de uma proposta já aplicada (o lote fica,
@@ -1036,6 +1037,28 @@ export function alternarAssistente() {
   else abrirAssistente();
 }
 
+// P-207 (regra 11.16 da Microsoft Store): relatar uma resposta imprópria
+// abre o relato de configurações › sobre já preenchido com a resposta (e a
+// pergunta que a gerou). Nada sai daqui: a pessoa confere, edita e envia.
+const RELATO_PERGUNTA_MAX = 500;
+const RELATO_RESPOSTA_MAX = 2800;
+const cortar = (s, max) => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
+
+export function textoRelato(lista, i, provedor) {
+  const m = lista[i];
+  const pergunta = lista.slice(0, i).findLast((x) => x.papel === "usuario")?.texto || "";
+  return t("assistente.chat.relato_texto", {
+    provedor: provedor ? `${provedor.nome} · ${provedor.modelo || ""}`.trim() : "?",
+    pergunta: cortar(pergunta.trim(), RELATO_PERGUNTA_MAX),
+    resposta: cortar((m?.texto || "").trim(), RELATO_RESPOSTA_MAX),
+  });
+}
+
+async function relatar(i) {
+  const { openConfiguracoesModal } = await import("../modals/configuracoes-modal.js");
+  openConfiguracoesModal("sobre", { relato: { tipo: "resposta", texto: textoRelato(mensagens, i, estadoIa?.provedor) } });
+}
+
 async function irParaConfiguracoes({ guia = false } = {}) {
   const { openConfiguracoesModal } = await import("../modals/configuracoes-modal.js");
   openConfiguracoesModal("assistente", { guia });
@@ -1063,6 +1086,7 @@ function ligarEventos(el) {
     else if (acao === "refazer") refazer();
     else if (acao === "continuar") continuar();
     else if (acao === "copiar") copiar(alvo, mensagens[Number(alvo.closest(".ia-msg").dataset.i)]?.texto || "");
+    else if (acao === "relatar") relatar(Number(alvo.closest(".ia-msg").dataset.i));
     else if (acao === "copiar-codigo") copiar(alvo, alvo.closest(".ia-codigo").querySelector("pre").textContent);
     else if (acao === "abrir") abrirConversa(alvo.dataset.id);
     else if (acao === "sugestao") {

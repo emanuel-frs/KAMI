@@ -119,3 +119,41 @@ def test_notas_trazem_novidades_smartscreen_e_o_hash_do_exe():
 def test_notas_param_sem_o_exe_no_sha256sums():
     with pytest.raises(ValueError, match="não está no SHA256SUMS"):
         _notas().gerar("1.15.0", CHANGELOG, "aaa111  kami-1.15.0-linux-amd64.deb\n")
+
+
+# ─── LOJA-05: a linha da Microsoft Store ────────────────────────────────
+
+SUMS_115 = "abcdef0123  kami-1.15.0-windows-x64-setup.exe\n"
+
+
+def test_notas_sem_store_id_nao_falam_da_store():
+    texto = _notas().gerar("1.15.0", CHANGELOG, SUMS_115)
+    assert "Microsoft Store" not in texto
+    assert "| Windows 10/11 | `kami-1.15.0-windows-x64-setup.exe`" in texto
+
+
+def test_notas_com_store_id_poem_o_kami_desktop_antes_do_exe():
+    texto = _notas().gerar("1.15.0", CHANGELOG, SUMS_115, "9NABCDEFGHIJ")
+    loja = texto.index("https://apps.microsoft.com/detail/9NABCDEFGHIJ")
+    assert loja < texto.index("kami-1.15.0-windows-x64-setup.exe")
+    assert "Desinstalar apaga os dados" in texto
+
+
+def test_store_id_vazio_ausente_e_invalido(tmp_path):
+    notas = _notas()
+    assert notas.store_id(tmp_path / "nao-existe.json") == ""
+    vazio = tmp_path / "vazio.json"
+    vazio.write_text('{"store_id": ""}', encoding="utf-8")
+    assert notas.store_id(vazio) == ""
+    bom = tmp_path / "bom.json"
+    bom.write_text('{"store_id": "9NABCDEFGHIJ"}', encoding="utf-8")
+    assert notas.store_id(bom) == "9NABCDEFGHIJ"
+    ruim = tmp_path / "ruim.json"
+    ruim.write_text('{"store_id": "https://apps.microsoft.com/x"}', encoding="utf-8")
+    with pytest.raises(ValueError, match="store_id inválido"):
+        notas.store_id(ruim)
+
+
+def test_loja_json_do_repositorio_e_valido():
+    # o arquivo que a página de download e o release.yml leem
+    _notas().store_id()

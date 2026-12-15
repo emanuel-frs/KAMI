@@ -15,6 +15,9 @@
  * - SEG-08: banco cifrado e a chave sumiu do cofre (sistema reinstalado) —
  *   antes do PIN, a mesma tela pede o código de recuperação do banco;
  *   aceito, o app recarrega (e aí o PIN, se houver, é pedido normalmente).
+ * - LOJA-03: no Kami Desktop (Store), antes de tudo, a cópia dos dados do
+ *   Kami do .exe que não aconteceu (Kami antigo aberto, falha): "feche o
+ *   kami antigo e tente de novo" ou "começar do zero"; copiado, recarrega.
  * - `startInactivityLock()`: bloqueio por inatividade (P-06), opcional e
  *   desligado por padrão; quem conta o tempo é a tela, o backend só
  *   recebe o "bloquear". Ao desbloquear daí, nada recarrega.
@@ -31,6 +34,7 @@ import {
   recuperarPin,
 } from "../api/seguranca.js";
 import { ApiError } from "../api/client.js";
+import { getMigracaoExe, recusarMigracaoExe, tentarMigracaoExe } from "../api/sistema.js";
 import { copyText } from "./clipboard.js";
 import { escapeHtml } from "./format.js";
 import { icon } from "./icons.js";
@@ -383,6 +387,92 @@ async function cifraSemChave() {
   }
 }
 
+// ── cópia dos dados do Kami do .exe pendente (LOJA-03) ────────────────
+
+function textoMigracao(estado) {
+  if (estado?.motivo === "falhou") return t("migracao.falhou", { erro: estado.erro || "?" });
+  return t("migracao.antigo_aberto");
+}
+
+function abrirMigracao(estado) {
+  if (aberta) return aberta.promise;
+  const el = document.createElement("div");
+  el.className = "lock-screen";
+  el.setAttribute("role", "dialog");
+  el.setAttribute("aria-modal", "true");
+  el.setAttribute("aria-labelledby", "lock-title");
+  el.innerHTML = `
+    <div class="lock-box">
+      <p class="lock-brand">kami desktop</p>
+      <div class="lock-view" data-view="migracao">
+        <p class="lock-prompt" id="lock-title">&gt; ${t("migracao.titulo")}<span class="lock-cursor">_</span></p>
+        <p class="lock-desc" id="lock-migracao-desc"></p>
+        <div class="form-actions">
+          <button type="button" class="btn sm" data-acao="zero">${t("migracao.comecar_do_zero")}</button>
+          <button type="button" class="btn sm primary" data-acao="tentar">${t("migracao.tentar")}</button>
+        </div>
+        <p class="lock-msg" aria-live="polite"></p>
+      </div>
+    </div>`;
+  document.body.appendChild(el);
+  let resolve;
+  const promise = new Promise((r) => (resolve = r));
+  aberta = { el, resolve, recarregar: true, promise };
+  travarResto(true);
+
+  const view = el.querySelector('[data-view="migracao"]');
+  const desc = view.querySelector("#lock-migracao-desc");
+  const tentar = view.querySelector('[data-acao="tentar"]');
+  const zero = view.querySelector('[data-acao="zero"]');
+  desc.textContent = textoMigracao(estado);
+  let confirmandoZero = false;
+  const ocupado = (sim) => (tentar.disabled = zero.disabled = sim);
+
+  tentar.addEventListener("click", async () => {
+    ocupado(true);
+    setMsg(view, t("migracao.copiando"), false);
+    try {
+      const r = await tentarMigracaoExe();
+      if (!r.pendente) return fechar(); // copiado: recarrega com os dados
+      desc.textContent = textoMigracao(r);
+      setMsg(view, r.motivo === "antigo_aberto" ? t("migracao.ainda_aberto") : "");
+    } catch (err) {
+      setMsg(view, err.message);
+    }
+    ocupado(false);
+    tentar.focus();
+  });
+  zero.addEventListener("click", async () => {
+    // duas vezes: a pergunta não volta, e os dados do antigo não vêm
+    if (!confirmandoZero) {
+      confirmandoZero = true;
+      zero.textContent = t("migracao.confirmar_zero");
+      zero.classList.add("danger");
+      setMsg(view, t("migracao.zero_aviso"));
+      return;
+    }
+    ocupado(true);
+    try {
+      await recusarMigracaoExe();
+      fechar();
+    } catch (err) {
+      setMsg(view, err.message);
+      ocupado(false);
+    }
+  });
+  tentar.focus();
+  return promise;
+}
+
+async function migracaoPendente() {
+  try {
+    const estado = await getMigracaoExe();
+    return estado?.pendente ? estado : null;
+  } catch {
+    return null; // backend de antes do LOJA-03, ou sem backend: segue
+  }
+}
+
 // ── API pública ────────────────────────────────────────────────────────
 
 /**
@@ -392,6 +482,11 @@ async function cifraSemChave() {
  * já saem na hora; só o mostrar a tela espera.
  */
 export async function garantirDesbloqueio({ antes } = {}) {
+  const migracao = await migracaoPendente();
+  if (migracao) {
+    await antes;
+    await abrirMigracao(migracao);
+  }
   if (await cifraSemChave()) {
     await antes;
     await abrirCifra();
@@ -418,6 +513,8 @@ export async function bloquearAgora() {
 export function wireLockScreen() {
   window.addEventListener("kami:bloqueado", async () => {
     if (aberta) return;
+    const migracao = await migracaoPendente();
+    if (migracao) return abrirMigracao(migracao);
     if (await cifraSemChave()) return abrirCifra();
     let estado = null;
     try {

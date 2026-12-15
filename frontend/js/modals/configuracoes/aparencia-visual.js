@@ -25,6 +25,7 @@ import { abrirSeletorCor } from "../../components/seletor-cor.js";
 import { aplicar as aplicarVisual } from "../../components/tema.js";
 import { showErrorModal } from "../err-modal.js";
 import { store } from "../../state/store.js";
+import { daLoja } from "../../components/canal.js";
 import { t } from "../../i18n.js";
 
 // o mesmo de backend/app/aparencia.py::CAPACIDADES — só pra mostrar "nível N"
@@ -592,6 +593,8 @@ function desenharPadroes() {
 function renderIconeTema(wrap, profile) {
   const label = wrap.querySelector("#cfg-icone-tema-wrap");
   label.hidden = !window.__TAURI__?.core?.invoke;
+  // LOJA-02: no Kami Desktop (Store) o Menu Iniciar vem do pacote — só a janela muda
+  if (daLoja()) label.querySelector("small").textContent = t("aparencia.icone_so_janela");
   wrap.querySelector("#cfg-icone-tema").checked = Boolean(profile.icone_tema);
 }
 

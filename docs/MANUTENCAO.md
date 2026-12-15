@@ -154,3 +154,40 @@ uma distro ou o Windows mudar e quebrar instalação ou atualização, o
 GitHub manda e-mail. Depois de 60 dias sem atividade no repositório o
 GitHub desliga o agendamento (avisa antes); reative em Actions › Smoke
 test › Enable workflow.
+
+## Kami Desktop na Microsoft Store (M4)
+
+A Store tem o Kami com o nome **Kami Desktop** (conta individual,
+editor `emanuel-frs`). A conta individual não tem envio automático (a CLI
+da Store exige Entra ID), então cada versão vai à mão:
+
+1. Publique a release normalmente (seção acima). Numa tag estável (sem
+   hífen), o job do Windows do `release.yml` também gera o
+   `kami-desktop-<versão>.msix` e o guarda como **artefato do workflow**
+   `msix-store` (90 dias), junto com o relatório do WACK (`wack/`). O
+   `.msix` não vai para a página da Release (P-200): só para a Store.
+2. Confira o resumo do job: o **resultado geral do WACK** tem que ser
+   PASS. O teste opcional "Blocked executables" dá ✗ desde a primeira
+   execução (2026-12-15) e é esperado: ele aponta referências a APIs que
+   abrem processos (o Kami abre o backend, links e o instalador do
+   Ollama) e nomes como "cmd" dentro das bibliotecas. Só importa para o
+   Windows no modo S e não muda o resultado geral. Qualquer ✗ num teste
+   obrigatório reprova a certificação.
+3. Partner Center › Kami Desktop › **Update** na última submissão:
+   troque o pacote em **Packages**, escreva **What's new in this version**
+   (pt-BR e en-US, até 1.500 caracteres, a partir do CHANGELOG) e envie.
+   O resto (listagem, notas da certificação, `runFullTrust`) continua o
+   mesmo — o roteiro completo está em `docs/loja/PARTNER-CENTER.md`.
+4. Se a mudança mexe em algo da listagem (um recurso novo, IA, coleta de
+   dados), atualize também `docs/loja/LISTAGEM.md`, a
+   `docs/privacidade.html` (data no topo) e, se for o caso, o
+   questionário de classificação etária.
+
+O Store ID (`9N…`, em Product identity) fica em `docs/loja/loja.json`.
+Com ele preenchido, a página de download e a página de cada Release
+mostram o botão da Store ao lado do `.exe`. Vazio, nada aparece.
+
+Para testar o pacote sem publicar nada, o job "Windows MSIX package" do
+Smoke test (rodar manualmente) gera, instala, roda o e2e e o WACK no
+pacote, e o job "Windows MSIX copies the .exe data" testa a cópia dos
+dados do Kami do `.exe`.

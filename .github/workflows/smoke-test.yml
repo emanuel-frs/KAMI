@@ -781,3 +781,156 @@ jobs:
           path: ${{ runner.temp }}/e2e-windows
           if-no-files-found: warn
           retention-days: 14
+
+  # LOJA-01: o Kami como pacote MSIX ("Kami Desktop", Microsoft Store).
+  # Monta o pacote com o MESMO kami.exe/kami-backend.exe do e2e acima
+  # (scripts/gerar_msix.ps1), assina com um certificado DESCARTÁVEL gerado
+  # aqui (sujeito = Publisher do manifesto; a Store assina o de verdade com
+  # o certificado dela), instala, abre o app pelo pacote e anota onde os
+  # dados caem, roda o e2e inteiro contra o app do pacote e desinstala.
+  # O relatório (tests/e2e/msix-pacote.ps1) vai pro resumo do job.
+  # windows-2022 pelo mesmo motivo do e2e-windows (msedgedriver x WebView2).
+  msix-windows:
+    name: Windows MSIX package (Microsoft Store)
+    needs: windows-smoke
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.base_ref == 'main' || startsWith(github.ref, 'refs/heads/release/')
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # versão em rust-toolchain.toml
+        with:
+          toolchain: "1.97.1"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-app-for-e2e
+          path: app
+
+      # o sem assinatura (o que iria pra Store) fica ao lado, no artefato
+      - name: Build the MSIX and sign it with a throwaway certificate
+        shell: pwsh
+        run: ./scripts/gerar_msix.ps1 -App app -Saida "$env:RUNNER_TEMP\msix\kami-desktop.msix" -AssinarParaTeste
+
+      - name: Install the package
+        shell: pwsh
+        run: ./tests/e2e/msix-pacote.ps1 -Fase instalar -Pacote "$env:RUNNER_TEMP\msix\kami-desktop.msix" -Saida "$env:RUNNER_TEMP\msix"
+
+      - name: Open the packaged app with the usual data folder
+        shell: pwsh
+        run: ./tests/e2e/msix-pacote.ps1 -Fase sondar -Saida "$env:RUNNER_TEMP\msix"
+
+      - name: Install end-to-end test tools (tauri-driver, msedgedriver, httpx)
+        shell: pwsh
+        run: |
+          python -m pip install httpx
+          cargo install tauri-driver --locked
+          cargo install --git https://github.com/chippers/msedgedriver-tool
+          & "$env:USERPROFILE\.cargo\bin\msedgedriver-tool.exe"
+
+      # o alias abre o app COM a identidade do pacote; a pasta de dados do
+      # teste fica fora de AppData (KAMI_E2E_DADOS), que o pacote desvia
+      - name: End-to-end test of the packaged app
+        id: e2e
+        shell: pwsh
+        run: |
+          $env:KAMI_E2E_APP = Join-Path $env:LOCALAPPDATA "Microsoft\WindowsApps\kami-desktop.exe"
+          $env:KAMI_E2E_NATIVE_DRIVER = Join-Path $PWD "msedgedriver.exe"
+          $env:KAMI_E2E_PYTHON = "python"
+          $env:KAMI_E2E_DADOS = $env:RUNNER_TEMP
+          $env:KAMI_E2E_PACOTE = "1"
+          $env:KAMI_E2E_OUT = Join-Path $env:RUNNER_TEMP "msix\e2e"
+          node tests/e2e/kami-e2e.mjs
+
+      - name: Uninstall the package and look at what is left
+        if: always()
+        shell: pwsh
+        run: ./tests/e2e/msix-pacote.ps1 -Fase desinstalar -Saida "$env:RUNNER_TEMP\msix"
+
+      # LOJA-05: a bateria técnica da certificação (WACK), com o pacote já
+      # desinstalado — o WACK instala o dele. Mesmo script do release.yml.
+      - name: Windows App Certification Kit
+        if: always()
+        shell: pwsh
+        run: ./scripts/conferir_msix_wack.ps1 -Pacote "$env:RUNNER_TEMP\msix\kami-desktop.msix" -Saida "$env:RUNNER_TEMP\msix\wack"
+
+      - name: Report
+        if: always()
+        shell: pwsh
+        run: |
+          $r = Join-Path $env:RUNNER_TEMP "msix\relatorio.md"
+          if (Test-Path $r) { Get-Content $r -Raw | Add-Content $env:GITHUB_STEP_SUMMARY }
+          Add-Content $env:GITHUB_STEP_SUMMARY "`n- e2e no app do pacote: **${{ steps.e2e.outcome }}**`n"
+          $w = Join-Path $env:RUNNER_TEMP "msix\wack\wack.md"
+          if (Test-Path $w) { Get-Content $w -Raw | Add-Content $env:GITHUB_STEP_SUMMARY }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: msix-pacote
+          path: ${{ runner.temp }}/msix
+          if-no-files-found: warn
+          retention-days: 14
+
+  # LOJA-03 (P-198): a cópia dos dados do Kami do .exe pro Kami Desktop, de
+  # ponta a ponta — NSIS com dados, Kami antigo aberto (espera), fechado
+  # (copia), cada um com o seu banco, original intacto (hash) e o .exe
+  # desinstalado com "remover dados" sem levar nada do Kami Desktop.
+  # Relatório: tests/e2e/msix-migracao.ps1.
+  msix-migracao:
+    name: Windows MSIX copies the .exe data
+    needs: windows-smoke
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.base_ref == 'main' || startsWith(github.ref, 'refs/heads/release/')
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-app-for-e2e
+          path: app
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-smoke-logs-and-installer
+          path: nsis
+
+      - name: Build the MSIX and sign it with a throwaway certificate
+        shell: pwsh
+        run: ./scripts/gerar_msix.ps1 -App app -Saida "$env:RUNNER_TEMP\msix\kami-desktop.msix" -AssinarParaTeste
+
+      - name: Copy the .exe data into the packaged app
+        shell: pwsh
+        run: |
+          $instalador = Get-ChildItem nsis -Recurse -Filter "*-setup.exe" | Select-Object -First 1
+          ./tests/e2e/msix-migracao.ps1 -Instalador $instalador.FullName -Pacote "$env:RUNNER_TEMP\msix\kami-desktop.msix" -Saida "$env:RUNNER_TEMP\msix-migracao"
+
+      - name: Report
+        if: always()
+        shell: pwsh
+        run: |
+          $r = Join-Path $env:RUNNER_TEMP "msix-migracao\relatorio-migracao.md"
+          if (Test-Path $r) { Get-Content $r -Raw | Add-Content $env:GITHUB_STEP_SUMMARY }
+          foreach ($log in @("$env:APPDATA\kami\kami-backend.log") + @(Get-ChildItem "$env:LOCALAPPDATA\Packages\emanuel-frs.KamiDesktop_*\LocalState\kami\kami-backend.log" -ErrorAction SilentlyContinue | ForEach-Object FullName)) {
+            if (Test-Path $log) { Copy-Item $log (Join-Path $env:RUNNER_TEMP "msix-migracao\$((Split-Path (Split-Path $log -Parent) -Parent | Split-Path -Leaf))-kami-backend.log") }
+          }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: msix-migracao
+          path: ${{ runner.temp }}/msix-migracao
+          if-no-files-found: warn
+          retention-days: 14

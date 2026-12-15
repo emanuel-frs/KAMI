@@ -453,7 +453,7 @@ def test_gmail_sync_asks_for_gmail_id_and_links_to_the_message(client, isolated_
     conn = mock_imap(messages=[_raw_html_email("Oferta", "<p>oi</p>")])
     # o Gmail devolve o id no cabeçalho da resposta do FETCH
     raw = _raw_html_email("Oferta", "<p>oi</p>")
-    conn.fetch.side_effect = lambda mid, spec: ("OK", [(b"1 (X-GM-MSGID 1278455344230334865 RFC822 {123}", raw)])
+    conn.fetch.side_effect = lambda mid, spec: ("OK", [(b"1 (X-GM-MSGID 1278455344230334865 BODY[] {123}", raw)])
     client.post(f"/api/organizacao/email-accounts/{account['id']}/sync")
 
     assert "X-GM-MSGID" in conn.fetch.call_args[0][1]
@@ -471,7 +471,7 @@ def test_resync_reprocesses_text_and_fills_gmail_id(client, isolated_fernet_key,
     db_conn.commit()
 
     conn = mock_imap(messages=[raw])
-    conn.fetch.side_effect = lambda mid, spec: ("OK", [(b"1 (X-GM-MSGID 42 RFC822 {1}", raw)])
+    conn.fetch.side_effect = lambda mid, spec: ("OK", [(b"1 (X-GM-MSGID 42 BODY[] {1}", raw)])
     client.post(f"/api/organizacao/email-accounts/{account['id']}/sync")
     item = client.get("/api/organizacao/email-cache").json()[0]
     detail = client.get(f"/api/organizacao/email-cache/{item['id']}").json()
@@ -486,7 +486,7 @@ def test_non_gmail_sync_does_not_ask_for_gmail_id(client, isolated_fernet_key, m
     ).json()
     conn = mock_imap(messages=[_raw_email("a", "b@c.com")])
     client.post(f"/api/organizacao/email-accounts/{account['id']}/sync")
-    assert conn.fetch.call_args[0][1] == "(RFC822)"
+    assert conn.fetch.call_args[0][1] == "(BODY.PEEK[])"
 
 
 def test_sync_errors_are_recorded_on_the_account_and_cleared(client, isolated_fernet_key, mock_imap, db_conn):

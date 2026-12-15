@@ -77,6 +77,20 @@ fn pode_instalar_daqui() -> bool {
     pacote() != "outro"
 }
 
+/// LOJA-02: o Kami Desktop (pacote da Microsoft Store) é atualizado pela
+/// Store. O frontend já esconde tudo do atualizador (`daLoja()`); isto
+/// garante o mesmo do lado do Rust — nem procurar nem instalar, mesmo que
+/// alguém chame o comando direto.
+const SO_PELA_LOJA: &str = "o Kami Desktop é atualizado pela Microsoft Store";
+
+fn recusar_na_loja(no_pacote: bool) -> Result<(), String> {
+    if no_pacote {
+        Err(SO_PELA_LOJA.into())
+    } else {
+        Ok(())
+    }
+}
+
 fn updater(app: &AppHandle) -> Result<tauri_plugin_updater::Updater, String> {
     let mut builder = app.updater_builder();
     if let Some(url) = std::env::var("KAMI_ATUALIZACAO_URL").ok().filter(|u| !u.is_empty()) {
@@ -96,6 +110,7 @@ fn updater(app: &AppHandle) -> Result<tauri_plugin_updater::Updater, String> {
 
 #[tauri::command]
 pub async fn atualizacao_procurar(app: AppHandle) -> Result<Option<Disponivel>, String> {
+    recusar_na_loja(crate::pacote::no_pacote())?;
     let update = updater(&app)?
         .check()
         .await
@@ -133,6 +148,7 @@ struct Progresso {
 
 #[tauri::command]
 pub async fn atualizacao_instalar(app: AppHandle) -> Result<(), String> {
+    recusar_na_loja(crate::pacote::no_pacote())?;
     if !pode_instalar_daqui() {
         return Err("esta instalação é atualizada pelo gerenciador de pacotes do sistema".into());
     }
@@ -304,5 +320,16 @@ mod linux {
             );
             assert_eq!(ultima_linha(b"  \n", b"so no stdout\n"), "so no stdout");
         }
+    }
+}
+
+#[cfg(test)]
+mod testes_loja {
+    use super::*;
+
+    #[test]
+    fn no_pacote_da_store_procurar_e_instalar_recusam() {
+        assert_eq!(recusar_na_loja(true), Err(SO_PELA_LOJA.to_string()));
+        assert_eq!(recusar_na_loja(false), Ok(()));
     }
 }

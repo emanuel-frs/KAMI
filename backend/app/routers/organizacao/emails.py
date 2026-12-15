@@ -312,7 +312,10 @@ def sync_email_account(
     try:
         imap = imaplib.IMAP4_SSL(account["imap_host"], account["imap_port"])
         imap.login(account["username"], plain_password)
-        imap.select("INBOX")
+        # só leitura (EXAMINE) e BODY.PEEK[]: baixar não marca nada como
+        # lido no servidor — a mensagem continua "não lida" no webmail e no
+        # celular da pessoa, mesmo com a sincronização a cada 5 min
+        imap.select("INBOX", readonly=True)
     except imaplib.IMAP4.error:
         _marcar_erro_de_sync(db, account_id, "login")
         raise ErroKami(
@@ -345,7 +348,7 @@ def sync_email_account(
         # email_texto.url_webmail). Outros servidores não conhecem o item,
         # então só é pedido pro Gmail.
         is_gmail = email_texto.eh_gmail(account["imap_host"])
-        fetch_spec = "(X-GM-MSGID RFC822)" if is_gmail else "(RFC822)"
+        fetch_spec = "(X-GM-MSGID BODY.PEEK[])" if is_gmail else "(BODY.PEEK[])"
 
         parsed_messages = []
         for mid in reversed(ids):
