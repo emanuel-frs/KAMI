@@ -4,6 +4,13 @@ Todas as mudanças notáveis do Kami são documentadas aqui.
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 versionamento por [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [2.2.0] - em desenvolvimento
+
+_Sprint 12 (distribuição: Kami Desktop na Microsoft Store). Esta entrada é completada com o resto da sprint e a data real na release._
+
+### Corrigido
+- e-mail: sincronizar a caixa de entrada marcava no servidor as mensagens mais recentes como lidas — elas apareciam lidas também no webmail e no celular. Agora o Kami abre a caixa só para leitura e não muda nada no servidor
+
 ## [2.1.1] - 2026-12-14
 
 _Instalação no Linux por um comando e uma correção de segurança numa biblioteca do app; nada muda no uso._
