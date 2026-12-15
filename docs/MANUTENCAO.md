@@ -166,8 +166,13 @@ da Store exige Entra ID), então cada versão vai à mão:
    `kami-desktop-<versão>.msix` e o guarda como **artefato do workflow**
    `msix-store` (90 dias), junto com o relatório do WACK (`wack/`). O
    `.msix` não vai para a página da Release (P-200): só para a Store.
-2. Confira o resumo do job: a tabela do WACK tem que estar toda em ✓. Um
-   ✗ costuma reprovar a certificação.
+2. Confira o resumo do job: o **resultado geral do WACK** tem que ser
+   PASS. O teste opcional "Blocked executables" dá ✗ desde a primeira
+   execução (2026-12-15) e é esperado: ele aponta referências a APIs que
+   abrem processos (o Kami abre o backend, links e o instalador do
+   Ollama) e nomes como "cmd" dentro das bibliotecas. Só importa para o
+   Windows no modo S e não muda o resultado geral. Qualquer ✗ num teste
+   obrigatório reprova a certificação.
 3. Partner Center › Kami Desktop › **Update** na última submissão:
    troque o pacote em **Packages**, escreva **What's new in this version**
    (pt-BR e en-US, até 1.500 caracteres, a partir do CHANGELOG) e envie.

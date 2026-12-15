@@ -23,6 +23,7 @@ Textos para colar: [LISTAGEM.md](./LISTAGEM.md) (listagem) e
 | Identidade do pacote | Product management › **Product identity**: `Package/Identity/Name` = `emanuel-frs.KamiDesktop`, `Publisher` = `CN=7860A6E5-22DE-46E1-A489-8D2EE1AC9E3F`, `PublisherDisplayName` = `emanuel-frs`. Têm que bater letra por letra com `packaging/msix/AppxManifest.xml` |
 | Store ID | Na mesma página (um código como `9N…`). Anote: ele entra na página de download (LOJA-05) |
 | Pacote | `kami-desktop-<versão>.msix` do workflow **Release** (artifact `msix-store`, LOJA-05). Vai **sem assinatura**: a Store assina depois da certificação |
+| WACK | no resumo do mesmo job: resultado geral **PASS** (o teste opcional "Blocked executables" dá ✗ e é esperado — ver MANUTENCAO › M4) |
 | Política de privacidade no ar | `https://emanuel-frs.github.io/KAMI/privacidade.html` abre (só depois do merge na `main`) |
 | Capturas | `docs/loja/capturas/pt-BR/` e `docs/loja/capturas/en-US/` |
 | P-207 decidido | Botão "relatar esta resposta" no assistente (ver REVISOR.md › Pendente) |
