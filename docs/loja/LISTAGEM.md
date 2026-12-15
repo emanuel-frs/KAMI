@@ -30,22 +30,22 @@ Tudo fica no seu computador. Não existe conta, servidor nem assinatura, e o Kam
 O QUE TEM
 • Núcleo: os cinco atributos com XP e nível, 50 conquistas automáticas, conquistas que você cria e um painel de widgets que você arruma.
 • Hábito do dia a dia: sequência de dias, missões diárias e semanais e avisos quando um atributo fica parado.
-• Finanças: renda recorrente com dia útil (feriados do seu país), contas fixas, dívidas, assinaturas, compras parceladas, cartões e a visão do mês comparada com o anterior.
+• Finanças: renda recorrente no dia útil certo (com os feriados de mais de 70 países, como Brasil, Estados Unidos, Alemanha, França, Japão e Coreia; nos outros, conta de segunda a sexta), contas fixas, dívidas, assinaturas, compras parceladas, cartões e a visão do mês comparada com o anterior.
 • Aprendizado: trilhas de estudo com marcos, roadmap e mapa de atividade.
 • Metas: financeira, saúde, leitura, hábito, estudo, com peso no XP.
 • Organização: notas com editor visual, tags e notas trancadas, caixa de entrada, links, hábitos e lembretes com notificação do sistema.
-• Captura rápida (Alt+Q): "$ 32,90 farmácia ontem" vira um gasto, "@ amanhã 9h ligar pro banco" vira um lembrete. Ctrl+K busca em tudo.
+• Captura rápida (Alt+Q): "$ 32,90 farmácia ontem" abre um gasto já preenchido e "@ amanhã 9h ligar pro banco", um lembrete; é só conferir e salvar. Ctrl+K busca em tudo.
 • Carreira e calendário: linha do tempo de cargos, formação e salário; calendário com contas, parcelas, metas e eventos.
 • Visual de terminal antigo, com uma cor de destaque que você escolhe, efeitos e bipes 8-bit (dá pra desligar).
 • 10 idiomas: português, inglês, espanhol, francês, italiano, alemão, chinês, japonês, coreano e hindi.
 • Acessível pelo teclado e por leitor de tela, com zoom de toda a interface.
 
 OPCIONAL (DESLIGADO ATÉ VOCÊ LIGAR)
-• Assistente de IA generativa: um chat que responde sobre os seus dados e propõe ações numa prévia que você revisa antes de aplicar. Usa um provedor escolhido por você, na nuvem ou no seu computador (com Ollama ou LM Studio nada sai da máquina). Você decide o que ele pode ler e vê tudo o que foi enviado; uma resposta imprópria se relata com um clique. Nenhuma chave vem com o app.
+• Assistente de IA generativa: um chat que responde sobre os seus dados e propõe ações numa prévia que você revisa antes de aplicar. Usa um provedor escolhido por você, na nuvem ou no seu computador (com Ollama ou LM Studio nada sai da máquina). Você decide o que ele pode ler e vê tudo o que foi enviado; um clique em uma resposta imprópria abre o relato já preenchido para você enviar ao desenvolvedor. Nenhuma chave vem com o app.
 • Leitura do seu e-mail (IMAP), status dos seus repositórios do GitHub e busca na web.
 
 SEGURANÇA E BACKUP
-PIN opcional para abrir o app, banco cifrado opcional, senhas guardadas no cofre do Windows, backup exportado com senha e cópias automáticas semanais.
+PIN opcional para abrir o app, banco cifrado opcional, senhas salvas cifradas (a chave fica no Gerenciador de Credenciais do Windows), backup exportado com senha e cópias automáticas semanais.
 
 IMPORTANTE: desinstalar o Kami Desktop apaga os seus dados, porque eles ficam na pasta do app. No primeiro uso, o Kami sugere uma pasta extra para as cópias automáticas (um pendrive ou uma pasta sincronizada) — escolha uma para não perder nada.
 
@@ -145,22 +145,22 @@ Everything stays on your computer. There's no account, server or subscription, a
 WHAT'S INSIDE
 • Core: the five attributes with XP and levels, 50 automatic achievements, achievements you create, and a widget dashboard you arrange.
 • Daily habit loop: day streaks, daily and weekly missions, and a heads-up when an attribute goes quiet.
-• Finances: recurring income on business days (your country's holidays), fixed bills, debts, subscriptions, installments, cards and a monthly view compared with the month before.
+• Finances: recurring income on the right business day (with the holidays of more than 70 countries, such as Brazil, the United States, Germany, France, Japan and Korea; elsewhere it counts Monday to Friday), fixed bills, debts, subscriptions, installments, cards and a monthly view compared with the month before.
 • Learning: study tracks with milestones, a roadmap and an activity heatmap.
 • Goals: financial, health, reading, habit and study goals, weighted in XP.
 • Organization: notes with a visual editor, tags and locked notes, an inbox, links, habits and reminders with system notifications.
-• Quick capture (Alt+Q): "$ 32.90 pharmacy yesterday" becomes an expense, "@ tomorrow 9am call the bank" becomes a reminder. Ctrl+K searches everything.
+• Quick capture (Alt+Q): "$ 32.90 pharmacy yesterday" opens an expense already filled in and "@ tomorrow 9am call the bank" a reminder; just check and save. Ctrl+K searches everything.
 • Career and calendar: a timeline of positions, education and salary; a calendar with bills, installments, goals and events.
 • A retro terminal look with an accent color you pick, effects and 8-bit beeps (you can turn them off).
 • 10 languages: Portuguese, English, Spanish, French, Italian, German, Chinese, Japanese, Korean and Hindi.
 • Works with the keyboard and screen readers, with zoom for the whole interface.
 
 OPTIONAL (OFF UNTIL YOU TURN IT ON)
-• Generative AI assistant: a chat that answers about your data and proposes actions in a preview you review before applying. It uses a provider you choose, in the cloud or on your computer (with Ollama or LM Studio nothing leaves your machine). You decide what it can read and see everything that was sent, and you can report an inappropriate response with one click. No key ships with the app.
+• Generative AI assistant: a chat that answers about your data and proposes actions in a preview you review before applying. It uses a provider you choose, in the cloud or on your computer (with Ollama or LM Studio nothing leaves your machine). You decide what it can read and see everything that was sent, and one click on an inappropriate response opens a prefilled report for you to send to the developer. No key ships with the app.
 • Reading your email (IMAP), the status of your GitHub repositories, and web search.
 
 SECURITY AND BACKUP
-Optional PIN to open the app, optional encrypted database, passwords kept in the Windows vault, password-protected backup export and weekly automatic copies.
+Optional PIN to open the app, optional encrypted database, saved passwords encrypted (the key is kept in Windows Credential Manager), password-protected backup export and weekly automatic copies.
 
 IMPORTANT: uninstalling Kami Desktop deletes your data, because it lives in the app's folder. On first use, Kami suggests an extra folder for the automatic copies (a USB drive or a synced folder) — pick one so you don't lose anything.
 

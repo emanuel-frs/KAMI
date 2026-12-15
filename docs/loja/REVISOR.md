@@ -19,14 +19,16 @@ Kami Desktop is a local-first personal organizer (career, finances, studies, goa
 HOW TO TEST (no credentials needed)
 1. Launch Kami Desktop. A short intro asks for a display name (any text) and an accent color, then shows an optional tour (it can be skipped).
 2. A one-time notice explains that uninstalling deletes the data and suggests an extra backup folder. "Not now" closes it.
-3. Every screen works with no account: use the left menu (or Alt+1..Alt+9). Quick capture: press Alt+Q and type "$ 12.50 lunch today" (creates an expense) or "@ tomorrow 9am call" (creates a reminder). Ctrl+K searches everything.
+3. Every screen works without signing in: use the left menu (or Alt+1..Alt+9). Ctrl+K searches everything.
+4. Quick capture: press Alt+Q, type "@ tomorrow 9am call" and press Enter. The reminder form opens already filled in; save it.
+5. To log an expense, first create a place for the money. A new install has none, and saving an expense before that shows "add an account before logging entries". Go to Finances (a first-visit tip may appear; "skip all" closes it) > "wallet — banks and accounts" > "+ new account" > "+ new bank". Type any bank name (e.g. "My bank") and account name (e.g. "Checking"), tick "has balance", type a current balance (e.g. 100) and click "+ add account". Nothing is connected to a real bank. Then press Alt+Q, type "$ 12.50 lunch today" and press Enter: the expense form opens already filled in; click "+ add entry".
 
 FINANCIAL INFORMATION (policy 10.8.3)
 Kami never requires financial account information. The finance screens are a manual ledger: the user types names (e.g. "My bank") and amounts. There is no bank, card or payment connection, no card or account numbers are requested, and no purchases happen in the app. Finances are one of five optional areas; the app works fully without them.
 
 OPTIONAL FEATURES (OFF BY DEFAULT)
 - AI assistant (generative AI, disclosed in the listing): disabled until the user configures their own provider in Settings > Assistant (cloud providers with the user's own API key, or a local model through Ollama / LM Studio). No key ships with the app. The assistant only proposes changes in a preview the user must apply. Every assistant response has a "report this response" link: it opens the report form (Settings > About) prefilled with that response and the question that produced it, and the user sends it by email or GitHub issue after reviewing it.
-- Email (IMAP, read-only), GitHub repository status and web search: only after the user adds their own account or key.
+- Email (IMAP, read-only: the mailbox is opened read-only and nothing is marked as read on the server), GitHub repository status and web search: only after the user adds their own account or key.
 - "Install Ollama" (Settings > Assistant > AI on this computer): only on explicit click, to run the assistant fully offline. It downloads the official installer from Ollama's GitHub releases, verifies its SHA-256 and its Ollama Authenticode signature, and installs per user. It is not offered anywhere else.
 
 TECHNICAL NOTES
@@ -51,9 +53,18 @@ Contact: kami.feedback@gmail.com
 > apresentação curta pede um nome (qualquer texto) e uma cor de destaque
 > e mostra um tour opcional (dá para pular). 2. Um aviso único explica que
 > desinstalar apaga os dados e sugere uma pasta extra de cópias; "agora
-> não" fecha. 3. Todas as telas funcionam sem conta: menu da esquerda (ou
-> Alt+1..Alt+9). Captura rápida: Alt+Q e "$ 12.50 lunch today" (cria um
-> gasto) ou "@ tomorrow 9am call" (cria um lembrete). Ctrl+K busca tudo.
+> não" fecha. 3. Todas as telas funcionam sem login: menu da esquerda (ou
+> Alt+1..Alt+9). Ctrl+K busca tudo. 4. Captura rápida: Alt+Q, "@ tomorrow
+> 9am call" e Enter; o formulário do lembrete abre preenchido; salve. 5.
+> Para lançar um gasto, antes crie onde o dinheiro fica: uma instalação
+> nova não tem nenhuma conta, e salvar um gasto antes disso mostra
+> "cadastre uma conta antes de lançar". Em finanças (pode aparecer uma
+> dica de primeira visita; "pular tudo" fecha) › "wallet — bancos e
+> contas" › "+ nova conta" › "+ novo banco": qualquer nome de banco ("Meu
+> banco") e de conta ("Corrente"), marque "possui saldo", digite um saldo
+> atual (ex.: 100) e clique em "+ adicionar conta". Nada se conecta a um
+> banco de verdade. Depois, Alt+Q, "$ 12.50 lunch today" e Enter: o
+> formulário do gasto abre preenchido; clique em "+ lançar".
 >
 > **INFORMAÇÃO FINANCEIRA (10.8.3)** — O Kami nunca exige informação de
 > conta financeira. As telas de finanças são um livro-caixa manual: a
@@ -69,7 +80,8 @@ Contact: kami.feedback@gmail.com
 > toda resposta tem "relatar esta resposta", que abre o relato de
 > configurações › sobre já preenchido com a resposta e a pergunta que a
 > gerou; a pessoa confere e envia por e-mail ou issue no GitHub. E-mail (IMAP, só
-> leitura), GitHub e busca: só depois de a pessoa cadastrar a conta ou a
+> leitura: a caixa é aberta só para leitura e nada fica marcado como lido
+> no servidor), GitHub e busca: só depois de a pessoa cadastrar a conta ou a
 > chave. "Instalar o Ollama": só com clique explícito, para rodar o
 > assistente sem internet; baixa o instalador oficial da release do
 > Ollama no GitHub, confere o SHA-256 e a assinatura Authenticode da
