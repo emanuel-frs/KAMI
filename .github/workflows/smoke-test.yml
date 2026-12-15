@@ -855,13 +855,22 @@ jobs:
         shell: pwsh
         run: ./tests/e2e/msix-pacote.ps1 -Fase desinstalar -Saida "$env:RUNNER_TEMP\msix"
 
+      # LOJA-05: a bateria técnica da certificação (WACK), com o pacote já
+      # desinstalado — o WACK instala o dele. Mesmo script do release.yml.
+      - name: Windows App Certification Kit
+        if: always()
+        shell: pwsh
+        run: ./scripts/conferir_msix_wack.ps1 -Pacote "$env:RUNNER_TEMP\msix\kami-desktop.msix" -Saida "$env:RUNNER_TEMP\msix\wack"
+
       - name: Report
         if: always()
         shell: pwsh
         run: |
           $r = Join-Path $env:RUNNER_TEMP "msix\relatorio.md"
           if (Test-Path $r) { Get-Content $r -Raw | Add-Content $env:GITHUB_STEP_SUMMARY }
-          Add-Content $env:GITHUB_STEP_SUMMARY "`n- e2e no app do pacote: **${{ steps.e2e.outcome }}**"
+          Add-Content $env:GITHUB_STEP_SUMMARY "`n- e2e no app do pacote: **${{ steps.e2e.outcome }}**`n"
+          $w = Join-Path $env:RUNNER_TEMP "msix\wack\wack.md"
+          if (Test-Path $w) { Get-Content $w -Raw | Add-Content $env:GITHUB_STEP_SUMMARY }
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

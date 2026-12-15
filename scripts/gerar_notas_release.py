@@ -11,16 +11,34 @@ precisa dizer, sem a pessoa ter que abrir outro documento:
     "editor desconhecido" (o Kami não é assinado — decisão P-76/P-76b) e
     como seguir, com o SHA256 do .exe já impresso pra conferir.
 
+LOJA-05: com o Kami Desktop publicado (o Store ID em docs/loja/loja.json),
+a tabela ganha a linha da Microsoft Store — sem aviso do SmartScreen e
+com atualização pela Store. Sem o ID (ainda não publicado), nada muda.
+
 Uso:
-  gerar_notas_release.py --versao 1.15.0 --changelog CHANGELOG.md --sums release-assets/SHA256SUMS
+  gerar_notas_release.py --versao 1.15.0 --changelog CHANGELOG.md --sums release-assets/SHA256SUMS [--loja docs/loja/loja.json]
 """
 import argparse
 import importlib.util
+import json
+import re
 import sys
 from pathlib import Path
 
 REPO = "emanuel-frs/KAMI"
 INSTALACAO = f"https://github.com/{REPO}/blob/main/docs/INSTALACAO.md"
+LOJA = Path(__file__).resolve().parents[1] / "docs" / "loja" / "loja.json"
+
+
+def store_id(caminho: Path = LOJA) -> str:
+    """O Store ID do Kami Desktop, ou "" enquanto ele não está na Store."""
+    if not caminho.exists():
+        return ""
+    valor = str(json.loads(caminho.read_text(encoding="utf-8")).get("store_id") or "").strip()
+    # o ID da Store tem 12 letras e números (9N…); qualquer outra coisa é erro
+    if valor and not re.fullmatch(r"[0-9A-Z]{12}", valor):
+        raise ValueError(f"store_id inválido em {caminho}: {valor!r}")
+    return valor
 
 
 def _notas_da_versao(changelog: str, versao: str) -> str:
@@ -39,8 +57,14 @@ def hash_do(sums: str, arquivo: str) -> str:
     raise ValueError(f"{arquivo} não está no SHA256SUMS")
 
 
-def gerar(versao: str, changelog: str, sums: str) -> str:
+def gerar(versao: str, changelog: str, sums: str, loja: str = "") -> str:
     exe = f"kami-{versao}-windows-x64-setup.exe"
+    linha_loja = (
+        f"| Windows 10/11, pela Microsoft Store | [**Kami Desktop**](https://apps.microsoft.com/detail/{loja}) "
+        "— sem aviso do SmartScreen, atualiza pela Store. Desinstalar apaga os dados: "
+        "escolha a pasta extra das cópias no primeiro uso |\n"
+        if loja else ""
+    )
     hash_exe = hash_do(sums, exe)
     novidades = _notas_da_versao(changelog, versao) or "Veja o CHANGELOG.md."
     return f"""## Novidades
@@ -51,7 +75,7 @@ def gerar(versao: str, changelog: str, sums: str) -> str:
 
 | Sistema | Arquivo |
 |---|---|
-| Windows 10/11 | `{exe}` (veja o aviso abaixo) |
+{linha_loja}| Windows 10/11 | `{exe}` (veja o aviso abaixo) |
 | Ubuntu, Debian, Mint | `kami-{versao}-linux-amd64.deb` |
 | Fedora, openSUSE | `kami-{versao}-linux-x86_64.rpm` |
 | Arch (AUR) | `kami-{versao}-PKGBUILD` |
@@ -94,8 +118,14 @@ def main(argv=None) -> int:
     p.add_argument("--versao", required=True)
     p.add_argument("--changelog", type=Path, required=True)
     p.add_argument("--sums", type=Path, required=True)
+    p.add_argument("--loja", type=Path, default=LOJA, help="loja.json com o Store ID do Kami Desktop")
     args = p.parse_args(argv)
-    sys.stdout.write(gerar(args.versao, args.changelog.read_text(encoding="utf-8"), args.sums.read_text(encoding="utf-8")))
+    sys.stdout.write(gerar(
+        args.versao,
+        args.changelog.read_text(encoding="utf-8"),
+        args.sums.read_text(encoding="utf-8"),
+        store_id(args.loja),
+    ))
     return 0
 
 
