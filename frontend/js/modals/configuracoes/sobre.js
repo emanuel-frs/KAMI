@@ -22,6 +22,7 @@ import {
   comoAtualiza,
 } from "../../components/atualizacao.js";
 import { store } from "../../state/store.js";
+import { daLoja } from "../../components/canal.js";
 import { t } from "../../i18n.js";
 
 // ── aba sobre (CONF-06) ────────────────────────────────────────────────
@@ -141,6 +142,13 @@ function renderAtualizacao(wrap) {
 
 function wireAtualizacao(wrap) {
   const sec = wrap.querySelector("#cfg-atualiza");
+  if (daLoja()) {
+    // LOJA-02: o Kami Desktop é atualizado pela Microsoft Store
+    sec.hidden = false;
+    sec.querySelector(".settings-desc").textContent = t("sobre.pela_loja");
+    sec.querySelectorAll(".cfg-toggle, .form-actions, .settings-status").forEach((el) => (el.hidden = true));
+    return;
+  }
   if (!temAtualizador()) return;
   sec.hidden = false;
   window.addEventListener("kami:atualizacao", () => renderAtualizacao(wrap));

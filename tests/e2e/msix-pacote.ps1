@@ -93,14 +93,16 @@ switch ($Fase) {
     $p = Pacote
     $areaPacote = Join-Path $env:LOCALAPPDATA "Packages\$($p.PackageFamilyName)"
     $pastaVirtual = Join-Path $areaPacote "LocalCache\Roaming\kami"
-    Relatar "### App aberto pelo pacote, na pasta de dados de sempre`n"
+    # LOJA-02: o Kami Desktop usa a pasta do próprio pacote (src-tauri/src/pacote.rs)
+    $pastaPacote = Join-Path $areaPacote "LocalState\kami"
+    Relatar "### App aberto pelo pacote, como a pessoa abriria`n"
     $alias = Join-Path $env:LOCALAPPDATA "Microsoft\WindowsApps\kami-desktop.exe"
     $inicio = Get-Date
     Start-Process -FilePath $alias
     $porta = $null
     for ($i = 0; $i -lt 120 -and -not $porta; $i++) {
       Start-Sleep -Seconds 1
-      $porta = @((Join-Path $pastaReal "backend_port.txt"), (Join-Path $pastaVirtual "backend_port.txt")) |
+      $porta = @((Join-Path $pastaPacote "backend_port.txt"), (Join-Path $pastaReal "backend_port.txt"), (Join-Path $pastaVirtual "backend_port.txt")) |
         Where-Object { Test-Path $_ } | Select-Object -First 1
       if (-not $porta -and (Test-Path $areaPacote)) {
         # em outro canto da área do pacote? (ex.: Local em vez de Roaming)
@@ -121,7 +123,9 @@ switch ($Fase) {
     $segundos = [int]((Get-Date) - $inicio).TotalSeconds
     $pastaDados = Split-Path -Parent $porta
     Relatar "- porta publicada em ``$porta`` (${segundos} s depois de abrir)"
-    Relatar "- os arquivos novos caíram na $(if ($pastaDados -eq $pastaReal) { '**pasta real** (sem virtualização)' } else { '**área privada do pacote** (virtualizada)' })"
+    $onde = if ($pastaDados -eq $pastaPacote) { '**pasta do pacote** (LocalState, a do Kami Desktop)' } elseif ($pastaDados -eq $pastaReal) { '**pasta real** de AppData' } else { '**área virtualizada** de AppData' }
+    Relatar "- os dados ficaram na $onde"
+    if ($pastaDados -ne $pastaPacote) { throw "O Kami Desktop deveria usar $pastaPacote." }
     $numero = (Get-Content $porta -Raw).Trim()
     $saude = Invoke-RestMethod "http://127.0.0.1:$numero/health"
     $esperada = (Get-Content (Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) "VERSION") -Raw).Trim()
@@ -133,7 +137,8 @@ switch ($Fase) {
     Relatar "- entradas no Gerenciador de Credenciais: $(((Cofre) -join '; ') -replace '^$', 'nenhuma')"
     Start-Sleep -Seconds 5 # o log e o banco terminarem de ser criados
     Listar "pasta real" $pastaReal
-    Listar "área do pacote, Roaming\kami" $pastaVirtual
+    Listar "pasta do pacote, LocalState\kami" $pastaPacote
+    Listar "área virtualizada, Roaming\kami" $pastaVirtual
     $outras = Get-ChildItem (Join-Path $areaPacote "LocalCache") -Directory -ErrorAction SilentlyContinue |
       ForEach-Object { Get-ChildItem $_.FullName -Directory | ForEach-Object { $_.Parent.Name + "\" + $_.Name } }
     Relatar "- outras pastas na área do pacote (LocalCache): $(($outras -join ', ') -replace '^$', 'nenhuma')"

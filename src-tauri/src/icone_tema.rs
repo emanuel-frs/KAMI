@@ -254,11 +254,20 @@ Write-Output $n
 
 #[cfg(target_os = "windows")]
 fn aplicar_lancador(_png: &Path, ico: &Path) -> Result<bool, String> {
+    // LOJA-02: no pacote da Store o Menu Iniciar vem do manifesto, sem
+    // Kami.lnk pra pintar — só a janela muda
+    if crate::pacote::no_pacote() {
+        return Ok(false);
+    }
     atalhos(Some(ico))
 }
 
 #[cfg(target_os = "windows")]
 pub(crate) fn restaurar_lancador() -> Result<bool, String> {
+    // no pacote, um Kami.lnk que exista é do Kami do .exe — não é nosso
+    if crate::pacote::no_pacote() {
+        return Ok(false);
+    }
     atalhos(None)
 }
 

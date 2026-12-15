@@ -216,8 +216,14 @@ fn inicio_com_sistema(app: &AppHandle) -> Result<AutoLaunch, String> {
 #[tauri::command]
 pub fn janela_preferencias(app: AppHandle) -> Preferencias {
     let mut prefs = app.state::<EstadoJanela>().0.lock().unwrap().clone();
-    // o registro de verdade é do sistema (a pessoa pode ter tirado de lá)
-    if let Ok(ligado) = inicio_com_sistema(&app).and_then(|a| a.is_enabled().map_err(|e| e.to_string())) {
+    // o registro de verdade é do sistema (a pessoa pode ter tirado de lá);
+    // no pacote da Store, a StartupTask (LOJA-02)
+    let ligado = if crate::pacote::no_pacote() {
+        crate::pacote::inicio_ligado()
+    } else {
+        inicio_com_sistema(&app).and_then(|a| a.is_enabled().map_err(|e| e.to_string()))
+    };
+    if let Ok(ligado) = ligado {
         prefs.iniciar_com_sistema = ligado;
     }
     prefs
@@ -236,6 +242,10 @@ pub fn janela_definir(app: AppHandle, campo: String, valor: bool) -> Result<Pref
                 remover_bandeja(&app);
             }
             prefs.bandeja = valor;
+        }
+        "iniciar_com_sistema" if crate::pacote::no_pacote() => {
+            crate::pacote::definir_inicio(valor)?;
+            prefs.iniciar_com_sistema = valor;
         }
         "iniciar_com_sistema" => {
             let auto = inicio_com_sistema(&app)?;
@@ -337,6 +347,10 @@ pub fn conferir_autostart(app: &AppHandle) {
 
 /// "Remover tudo do Kami deste computador": desliga o início com o sistema.
 pub fn desligar_autostart(app: &AppHandle) {
+    if crate::pacote::no_pacote() {
+        let _ = crate::pacote::definir_inicio(false);
+        return;
+    }
     if let Ok(auto) = inicio_com_sistema(app) {
         if auto.is_enabled().unwrap_or(false) {
             let _ = auto.disable();

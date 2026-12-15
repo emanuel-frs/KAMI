@@ -13,6 +13,10 @@
   runFullTrust: o Kami é um app desktop comum (janela + backend local),
   não um app UWP. É uma capacidade restrita: a submissão pede justificativa.
 
+  Um só kami.exe pros dois jeitos de instalar: ele percebe o pacote em
+  tempo de execução (src-tauri/src/pacote.rs) e usa a pasta de dados do
+  pacote, a StartupTask abaixo e nenhum aviso de versão pelo GitHub.
+
   O alias kami-desktop.exe abre o app COM a identidade do pacote a partir
   de um caminho comum (o e2e do CI usa isso; quem instala pela Store não
   precisa saber dele).
@@ -62,6 +66,11 @@
             <desktop:ExecutionAlias Alias="kami-desktop.exe" />
           </uap3:AppExecutionAlias>
         </uap3:Extension>
+        <!-- LOJA-02: "iniciar com o sistema" no pacote (src-tauri/src/pacote.rs);
+             desligado até a pessoa ligar em configurações › notificações -->
+        <desktop:Extension Category="windows.startupTask" Executable="kami.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="KamiInicio" Enabled="false" DisplayName="Kami Desktop" />
+        </desktop:Extension>
       </Extensions>
     </Application>
   </Applications>

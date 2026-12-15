@@ -28,6 +28,7 @@ import { startLembretesAgendador } from "./components/lembretes-agendador.js";
 import { startAvisosAgendador } from "./components/avisos.js";
 import { iniciarCopiasAutomaticas } from "./components/copias-automaticas.js";
 import { iniciarAtualizacoes } from "./components/atualizacao.js";
+import { carregarCanal } from "./components/canal.js";
 import { wireBandeja } from "./components/bandeja.js";
 import { wireNotificationBell } from "./components/notification-bell.js";
 import { startEmailSyncScheduler } from "./components/email-sync-scheduler.js";
@@ -388,6 +389,7 @@ async function boot() {
   // I18N-01: o idioma antes de qualquer texto (a tela de PIN vem antes do
   // perfil): o da última vez ou, na primeira abertura, o do sistema
   await carregarIdioma(idiomaGuardado() || idiomaDoSistema());
+  await carregarCanal(); // LOJA-02: Kami Desktop (Store) ou o de sempre
   window.addEventListener("kami:idioma", aoTrocarIdioma);
   enviarTextosDaBandeja();
 

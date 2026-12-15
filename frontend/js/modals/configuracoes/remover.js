@@ -30,6 +30,7 @@ import { escapeHtml } from "../../components/format.js";
 import { showConfirmModal } from "../confirm-modal.js";
 import { showErrorModal } from "../err-modal.js";
 import { estado } from "./estado.js";
+import { daLoja } from "../../components/canal.js";
 import { t } from "../../i18n.js";
 
 const REMOVER_WORD = "remover";
@@ -45,7 +46,7 @@ export function removerSectionHtml() {
           NO_WINDOWS
             ? `<label class="cfg-toggle">
           <input type="checkbox" id="sm-remover-desinstalar" checked>
-          <span>${t("remover.abrir_o_desinstalador_do_programa")}<small>${t("remover.o_mesmo_de_adicionar_ou")}</small></span>
+          <span>${daLoja() ? t("remover.abrir_aplicativos_do_windows") : t("remover.abrir_o_desinstalador_do_programa")}<small>${daLoja() ? t("remover.aplicativos_apaga_loja") : t("remover.o_mesmo_de_adicionar_ou")}</small></span>
         </label>`
             : ""
         }
@@ -73,7 +74,9 @@ async function renderOQueFica(wrap) {
     /* sem a lista de cópias: o texto fica sem a pasta extra */
   }
   const programa = NO_WINDOWS
-    ? t("remover.o_programa_continua_instalado_o")
+    ? daLoja()
+      ? t("remover.programa_loja") // LOJA-02: Kami Desktop, da Microsoft Store
+      : t("remover.o_programa_continua_instalado_o")
     : t("remover.programa_linux", { apt: "<code>sudo apt remove kami</code>", dnf: "<code>sudo dnf remove kami</code>", yay: "<code>yay -R kami-bin</code>" });
   wrap.querySelector("#sm-remover-fica").innerHTML =
     (pasta ? t("remover.fica_pasta", { pasta: `<code>${escapeHtml(pasta)}</code>` }) : "") + programa;

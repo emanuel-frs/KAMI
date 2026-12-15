@@ -7,6 +7,7 @@ import { showConfirmModal } from "../modals/confirm-modal.js";
 import { showErrorModal } from "../modals/err-modal.js";
 import { t } from "../i18n.js";
 import { pausarVigia, retomarVigiaDepoisDaInstalacao } from "./backend-watchdog.js";
+import { daLoja } from "./canal.js";
 
 /**
  * components/atualizacao.js — aviso de versão nova (DIST-01, P-75).
@@ -27,7 +28,8 @@ import { pausarVigia, retomarVigiaDepoisDaInstalacao } from "./backend-watchdog.
  *     `.deb`/AUR: só o aviso e a página da versão — o gerenciador de
  *     pacotes do sistema é quem atualiza.
  *
- * Fora do app instalado (navegador de dev) nada disso existe.
+ * Fora do app instalado (navegador de dev) nada disso existe. No Kami
+ * Desktop da Microsoft Store (LOJA-02) também não: quem atualiza é a Store.
  */
 
 const PRIMEIRA = 60 * 1000;
@@ -41,7 +43,7 @@ let timer = null;
 let instalando = false;
 
 const invoke = (cmd) => window.__TAURI__.core.invoke(cmd);
-export const temAtualizador = () => !!window.__TAURI__?.core?.invoke;
+export const temAtualizador = () => !!window.__TAURI__?.core?.invoke && !daLoja();
 const ligado = () => store.get("profile")?.atualizacoes_procurar !== false;
 
 function avisarMudou() {
