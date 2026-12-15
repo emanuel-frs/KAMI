@@ -27,7 +27,7 @@ export async function contarNotas(tipo) {
 }
 
 export function linkNotasHtml(tipo, id, nome, n = 0) {
-  const rotulo = n ? `notas (${n})` : "+ nota";
+  const rotulo = n ? t("notas_vinculadas.rotulo_contagem", { n }) : t("notas_vinculadas.rotulo_criar");
   const dica = n ? (n === 1 ? t("notas_vinculadas.abrir_a_nota_vinculada") : t("notas_vinculadas.ver_as_notas_vinculadas")) : t("notas_vinculadas.criar_uma_nota_vinculada_a");
   return `<a href="#" class="notas-vinc${n ? " tem" : ""}" data-notas-vinculo="${escapeHtml(tipo)}" data-notas-id="${escapeHtml(id)}" data-notas-nome="${escapeHtml(nome || "")}" data-notas-n="${n}" data-tooltip="${dica}">${icon("pencil", { size: 9 })} ${rotulo}</a>`;
 }
