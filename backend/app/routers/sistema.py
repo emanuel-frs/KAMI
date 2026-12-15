@@ -25,6 +25,13 @@ Endpoints:
                              texto pra colar num relato de problema:
                              versão, sistema e o fim do log, SEM dados
                              pessoais (CONF-06)
+  GET  /api/sistema/migracao-exe
+  POST /api/sistema/migracao-exe/tentar
+  POST /api/sistema/migracao-exe/comecar-do-zero
+  POST /api/sistema/migracao-exe/boas-vindas-vista
+                             LOJA-03: a cópia dos dados do Kami do .exe pro
+                             Kami Desktop (Store) e o aviso do 1º uso
+                             (app/migracao_exe.py)
 
 Nota sobre /import: no backup SEM senha, `email_accounts.app_password_enc`,
 `github_settings.token_enc`, `search_settings.api_key_enc` e
@@ -45,7 +52,7 @@ from typing import Any, Optional
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
-from app import backup_auto, cifra, database
+from app import backup_auto, cifra, database, inicio, migracao_exe
 from app.assistente import conversas
 from app.database import get_db, _seed_defaults, migrate_timestamps_to_local, now_iso
 from app.version import KAMI_VERSION
@@ -535,6 +542,39 @@ def registrar_erro_frontend(payload: FrontendErrorIn):
     if _frontend_errors_logged == FRONTEND_ERRORS_MAX:
         frontend_logger.warning("limite de %d erros da tela atingido — os próximos não serão registrados", FRONTEND_ERRORS_MAX)
     return None
+
+
+# ── LOJA-03: dados do Kami do .exe no Kami Desktop ─────────────────────────
+# Livres no 423 "migracao_pendente" (pin.py): é a tela que resolve. Terminada
+# a cópia (ou recusada), o banco abre aqui mesmo e a tela recarrega.
+
+@router.get("/migracao-exe")
+def migracao_estado():
+    return migracao_exe.estado()
+
+
+@router.post("/migracao-exe/tentar")
+def migracao_tentar():
+    if not migracao_exe.pendente():
+        return migracao_exe.estado()
+    resultado = migracao_exe.tentar()
+    if not resultado["pendente"]:
+        inicio.abrir_banco()
+    return migracao_exe.estado()
+
+
+@router.post("/migracao-exe/comecar-do-zero")
+def migracao_recusar():
+    if not migracao_exe.pendente():
+        return migracao_exe.estado()
+    migracao_exe.recusar()
+    inicio.abrir_banco()
+    return migracao_exe.estado()
+
+
+@router.post("/migracao-exe/boas-vindas-vista")
+def migracao_boas_vindas():
+    return migracao_exe.marcar_boas_vindas()
 
 
 # ── diagnóstico pra relato de problema (CONF-06) ──────────────────────────

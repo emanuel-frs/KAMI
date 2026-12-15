@@ -2,19 +2,22 @@
 # do app já compilado (`cargo tauri build`/`--no-bundle` deixa kami.exe e
 # kami-backend.exe em src-tauri/target/release).
 #
-#   pwsh scripts/gerar_msix.ps1 -App <pasta com kami.exe e kami-backend.exe> -Saida <arquivo.msix> [-Versao 2.2.0]
+#   pwsh scripts/gerar_msix.ps1 -App <pasta com kami.exe e kami-backend.exe> -Saida <arquivo.msix> [-Versao 2.2.0] [-AssinarParaTeste]
 #
 # A versão sai do VERSION quando não é passada. A Store exige 4 partes com
 # a última 0: 2.2.0 vira 2.2.0.0. Pré-release (2.2.0-rc.1) não vai pra
 # Store: o script recusa.
 #
 # O pacote sai SEM assinatura — é o que se envia à Store, que assina com o
-# certificado dela. Pra instalar fora da Store (CI), assine depois com
-# signtool e um certificado cujo sujeito seja o Publisher do manifesto.
+# certificado dela. -AssinarParaTeste (só CI/teste, pede administrador):
+# deixa também <Saida>-sem-assinatura.msix, cria um certificado
+# DESCARTÁVEL com o sujeito igual ao Publisher do manifesto (o Windows
+# recusa se não for), confia nele nesta máquina e assina o <Saida>.
 param(
   [Parameter(Mandatory = $true)][string]$App,
   [Parameter(Mandatory = $true)][string]$Saida,
-  [string]$Versao
+  [string]$Versao,
+  [switch]$AssinarParaTeste
 )
 $ErrorActionPreference = "Stop"
 $raiz = Split-Path -Parent $PSScriptRoot
@@ -52,4 +55,20 @@ try {
 }
 finally {
   Remove-Item $layout -Recurse -Force -ErrorAction SilentlyContinue
+}
+
+if ($AssinarParaTeste) {
+  Copy-Item $Saida ($Saida -replace '\.msix$', '-sem-assinatura.msix')
+  $publisher = ([xml](Get-Content (Join-Path $raiz "packaging\msix\AppxManifest.xml") -Raw)).Package.Identity.Publisher
+  $cert = New-SelfSignedCertificate -Type Custom -Subject $publisher -KeyUsage DigitalSignature `
+    -FriendlyName "Kami CI (descartável)" -CertStoreLocation "Cert:\CurrentUser\My" `
+    -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
+  $cer = Join-Path ([System.IO.Path]::GetTempPath()) "kami-teste.cer"
+  Export-Certificate -Cert $cert -FilePath $cer | Out-Null
+  Import-Certificate -FilePath $cer -CertStoreLocation "Cert:\LocalMachine\TrustedPeople" | Out-Null
+  $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" |
+    Sort-Object { [version]$_.Directory.Parent.Name } -Descending | Select-Object -First 1
+  & $signtool.FullName sign /fd SHA256 /sha1 $cert.Thumbprint /s My $Saida
+  if ($LASTEXITCODE -ne 0) { throw "signtool falhou ($LASTEXITCODE)." }
+  Write-Host "Assinado com certificado descartável: $Saida"
 }

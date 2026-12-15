@@ -15,8 +15,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import backup_auto, cifra, cifra_troca
-from app.database import get_connection, init_db
+from app import inicio, migracao_exe
 from app.crypto import ChaveIndisponivel
 from app.erros import ErrosInesperadosMiddleware, corpo_erro, http_exception_handler
 from app.limites import LimiteDeCorpoMiddleware
@@ -99,23 +98,13 @@ app.add_middleware(
 
 @app.on_event("startup")
 def on_startup():
-    # SEG-08: banco cifrado sem a chave no cofre → sobe trancado, pedindo
-    # o código de recuperação (app/cifra_troca.py)
-    try:
-        init_db()
-    except cifra.SemChave:
-        logging.getLogger(__name__).warning("banco cifrado e a chave não está no cofre — esperando o código de recuperação")
-        cifra_troca.marcar_sem_chave(True)
+    # LOJA-03: no Kami Desktop (Store), a cópia dos dados do Kami do .exe
+    # vem antes do banco abrir; sem ela (Kami antigo aberto, falha), o
+    # backend sobe sem banco e a tela pede pra fechar o antigo e tentar de novo
+    if migracao_exe.ao_iniciar():
+        logging.getLogger(__name__).warning("cópia dos dados do Kami do .exe pendente: %s", migracao_exe.estado()["motivo"])
         return
-    # CONF-08: cópia semanal ao abrir — nunca impede o backend de subir
-    try:
-        conn = get_connection()
-        try:
-            backup_auto.copia_semanal_se_precisar(conn)
-        finally:
-            conn.close()
-    except Exception:
-        logging.getLogger(__name__).exception("a cópia semanal do banco falhou")
+    inicio.abrir_banco()
 
 
 @app.get("/health")

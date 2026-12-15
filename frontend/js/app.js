@@ -29,6 +29,7 @@ import { startAvisosAgendador } from "./components/avisos.js";
 import { iniciarCopiasAutomaticas } from "./components/copias-automaticas.js";
 import { iniciarAtualizacoes } from "./components/atualizacao.js";
 import { carregarCanal } from "./components/canal.js";
+import { avisoKamiDesktop } from "./components/kami-desktop.js";
 import { wireBandeja } from "./components/bandeja.js";
 import { wireNotificationBell } from "./components/notification-bell.js";
 import { startEmailSyncScheduler } from "./components/email-sync-scheduler.js";
@@ -471,6 +472,7 @@ async function boot() {
   bootedWithBackend = !!store.get("profile");
   iniciarCopiasAutomaticas(); // CONF-08: cópia semanal mesmo com o app dias aberto na bandeja
   iniciarAtualizacoes(); // DIST-01: só avisa de versão nova (e só se ligado)
+  avisoKamiDesktop(); // LOJA-03: 1º uso do Kami Desktop (Store): desinstalar apaga os dados
   startProgressWatcher(); // depois do perfil: a foto inicial precisa do backend de pé
   startSidebarLevel();
   await showPage("nucleo"); // tela inicial

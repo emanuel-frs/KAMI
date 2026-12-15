@@ -303,6 +303,20 @@ async function main() {
     // ("hábitos", "PIN errado"…), então fixa português, real e Brasil
     const perfil = await api("/api/perfil", { method: "PUT", body: JSON.stringify({ idioma: "pt", moeda: "BRL", pais: "BR" }) });
     if (perfil.body?.idioma !== "pt") fail(`não deu pra fixar o português: ${JSON.stringify(perfil)}`);
+    if (PACOTE) {
+      // LOJA-03: o 1º uso do Kami Desktop avisa que desinstalar apaga os
+      // dados e sugere a pasta extra das cópias — uma vez só
+      try {
+        await waitFor("o aviso do kami desktop", () => visivel("#kami-desktop-aviso"), { timeout: 30000 });
+        const texto = await wd.execute("return document.getElementById('kami-desktop-aviso').innerText");
+        if (!/desinstal|uninstall/i.test(texto)) fail(`o aviso do kami desktop não fala da desinstalação: ${texto}`);
+        await print("kami-desktop-aviso");
+        log("aviso do 1º uso do kami desktop na tela");
+      } catch (e) {
+        fail(`aviso do 1º uso do kami desktop: ${e.message}`);
+      }
+      await api("/api/sistema/migracao-exe/boas-vindas-vista", { method: "POST", body: "{}" });
+    }
     await wd.refresh();
     await waitFor("os widgets do núcleo", () => wd.execute("return document.querySelectorAll('.card').length > 0"), { timeout: 60000 });
     await waitFor("a animação de abertura acabar", async () => !(await wd.execute("return !!document.querySelector('.boot-splash')")), { timeout: 15000 });
@@ -951,7 +965,8 @@ async function main() {
     if (existsSync(join(DATA_DIR, "kami-backend.log"))) copyFileSync(join(DATA_DIR, "kami-backend.log"), join(OUT, "kami-backend.log"));
     await etapa("remover tudo do kami deste computador (DIST-03)", async () => {
       // o nome da entrada no cofre é o do backend (app/crypto.py::_entry_user)
-      const usuarioCofre = "chave-dos-segredos-" + createHash("sha256").update(realpathSync.native(DATA_DIR)).digest("hex").slice(0, 16);
+      // LOJA-03: no Kami Desktop o nome leva "loja-" (o desinstalador do .exe não o reconhece)
+      const usuarioCofre = `chave-dos-segredos-${PACOTE ? "loja-" : ""}` + createHash("sha256").update(realpathSync.native(DATA_DIR)).digest("hex").slice(0, 16);
       const noCofre = () => ps("cmdkey /list | Out-String -Width 4096").includes(usuarioCofre);
       if (IS_WINDOWS && !noCofre()) throw new Error(`a chave das senhas não estava no cofre antes (${usuarioCofre})`);
       const lancador = HOME_E2E && join(HOME_E2E, ".local", "share", "applications", "Kami.desktop");
