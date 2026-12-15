@@ -78,7 +78,7 @@ function Hashes([string]$pasta) {
   return $h
 }
 
-function Titulos($conexao) { (Api $conexao GET "/api/notas").corpo | ForEach-Object { $_.titulo } }
+function Titulos($conexao) { (Api $conexao GET "/api/organizacao/notas").corpo | ForEach-Object { $_.titulo } }
 
 function Senha-Abre($conexao, [string]$conta) {
   # o sync de um IMAP inexistente falha na CONEXÃO — só chega lá se a senha decifrou
@@ -96,7 +96,8 @@ if (-not $exe) { throw "kami.exe do NSIS não encontrado." }
 Start-Process -FilePath $exe.FullName
 $velho = Esperar-Conexao $antiga
 Api $velho PUT "/api/perfil" @{ idioma = "pt" } | Out-Null
-Api $velho POST "/api/notas" @{ titulo = "nota do kami antigo" } | Out-Null
+$notaVelha = Api $velho POST "/api/organizacao/notas" @{ titulo = "nota do kami antigo" }
+if ($notaVelha.status -ne 201) { throw "nota no Kami do .exe: $($notaVelha.status) $($notaVelha.corpo | ConvertTo-Json -Compress)" }
 $conta = (Api $velho POST "/api/organizacao/email-accounts" @{ label = "e2e"; imap_host = "127.0.0.1"; imap_port = 1; username = "e2e@exemplo.invalid"; app_password = "senha-e2e" }).corpo.id
 Conferir (Senha-Abre $velho $conta) "Kami do .exe instalado, com uma nota e uma senha salva"
 Fechar-Kami $false
@@ -133,7 +134,8 @@ $cofre = (cmdkey /list | Out-String -Width 4096)
 Conferir ($cofre -match "chave-dos-segredos-loja-[0-9a-f]{16}") "a chave das senhas do Kami Desktop está no cofre, com o nome dele"
 
 # ── 4. cada um com o seu ───────────────────────────────────────────────
-Api $desktop POST "/api/notas" @{ titulo = "nota do kami desktop" } | Out-Null
+$notaNova = Api $desktop POST "/api/organizacao/notas" @{ titulo = "nota do kami desktop" }
+Conferir ($notaNova.status -eq 201) "nota nova criada no Kami Desktop (status $($notaNova.status))"
 Fechar-Kami $true
 $depois = Hashes $antiga
 $iguais = ($depois.Count -eq $antes.Count) -and -not ($antes.Keys | Where-Object { $depois[$_] -ne $antes[$_] })
