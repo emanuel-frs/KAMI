@@ -364,13 +364,17 @@ async function main() {
       else log("atalho do Menu Iniciar na cor coral");
     }
     await wd.execute("return window.__TAURI__.core.invoke('aplicar_icone_tema', { preenchimento: null, contorno: null })");
-    if (ATALHO) {
+    if (ATALHO && PACOTE) {
+      // LOJA-02: desligar também não mexe no atalho de fora (fica sem ícone próprio)
       const icone = ps(`(New-Object -ComObject WScript.Shell).CreateShortcut("${LNK}").IconLocation`);
-      // no pacote o atalho aponta pro alias kami-desktop.exe (LOJA-01)
-      if (!/kami(-desktop)?\.exe,0$/i.test(icone)) fail(`desligar não devolveu o ícone do executável ao atalho: ${icone}`);
+      if (/kami-[0-9a-f]{6}/i.test(icone)) fail(`no pacote, desligar mexeu no atalho de fora: ${icone}`);
+      else log("pacote: desligar deixou o atalho de fora intocado");
+    } else if (ATALHO) {
+      const icone = ps(`(New-Object -ComObject WScript.Shell).CreateShortcut("${LNK}").IconLocation`);
+      if (!/kami\.exe,0$/i.test(icone)) fail(`desligar não devolveu o ícone do executável ao atalho: ${icone}`);
       else log("desligar devolveu o ícone padrão ao atalho");
-      ps(`Remove-Item "${LNK}" -ErrorAction SilentlyContinue`);
     }
+    if (ATALHO) ps(`Remove-Item "${LNK}" -ErrorAction SilentlyContinue`);
 
     // 2. telas × tamanhos (+ paleta e captura abertas, CONF-09)
     for (const [w, h] of SIZES) {

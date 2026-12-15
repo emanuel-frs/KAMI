@@ -146,7 +146,8 @@ function wireAtualizacao(wrap) {
     // LOJA-02: o Kami Desktop é atualizado pela Microsoft Store
     sec.hidden = false;
     sec.querySelector(".settings-desc").textContent = t("sobre.pela_loja");
-    sec.querySelectorAll(".cfg-toggle, .form-actions, .settings-status").forEach((el) => (el.hidden = true));
+    // remove em vez de esconder: o display do .form-actions venceria o [hidden]
+    sec.querySelectorAll(".cfg-toggle, .form-actions, .settings-status").forEach((el) => el.remove());
     return;
   }
   if (!temAtualizador()) return;
