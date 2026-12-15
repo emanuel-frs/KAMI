@@ -70,11 +70,25 @@ function Fechar-Kami([bool]$doPacote) {
   }
   for ($i = 0; $i -lt 30 -and (Processos-Kami $doPacote); $i++) { Start-Sleep -Seconds 1 }
   if (Processos-Kami $doPacote) { throw "O Kami $(if ($doPacote) { 'Desktop' } else { 'do .exe' }) não fechou." }
+  # o webview (msedgewebview2) sai uns segundos depois do kami.exe e segura o
+  # lockfile da pasta dele até lá
+  $id = if ($doPacote) { "com.kami.desktop" } else { "com.kami.app" }
+  for ($i = 0; $i -lt 30 -and (Webview-De $id); $i++) { Start-Sleep -Seconds 1 }
+}
+
+function Webview-De([string]$id) {
+  Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -like "*\$id\EBWebView*" }
 }
 
 function Hashes([string]$pasta) {
   $h = @{}
-  Get-ChildItem $pasta -Recurse -File | ForEach-Object { $h[$_.FullName.Substring($pasta.Length + 1)] = (Get-FileHash $_.FullName -Algorithm SHA256).Hash }
+  Get-ChildItem $pasta -Recurse -File | ForEach-Object {
+    # um arquivo ainda travado entra como "(em uso)": tem que estar igual depois também
+    $arquivo = $_
+    $hash = try { (Get-FileHash $arquivo.FullName -Algorithm SHA256 -ErrorAction Stop).Hash } catch { "(em uso) $($arquivo.Length)" }
+    $h[$arquivo.FullName.Substring($pasta.Length + 1)] = $hash
+  }
   return $h
 }
 
