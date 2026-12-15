@@ -67,5 +67,9 @@ def test_seg_23_rust_commands_exposed_to_the_window_are_known():
         # confirmação dupla na tela; não recebe caminho nenhum — apaga a
         # pasta de dados do próprio app, src-tauri/src/limpeza.rs)
         "limpeza::remover_tudo_do_computador",
-        "open_log_folder", "restart_backend",
+        "open_log_folder",
+        # LOJA-02: só diz se este é o Kami Desktop, da Microsoft Store (sem
+        # argumento, sem efeito — src-tauri/src/pacote.rs)
+        "pacote::app_canal",
+        "restart_backend",
     ]

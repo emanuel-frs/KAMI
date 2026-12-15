@@ -109,9 +109,19 @@ def esquecer_modo(db_path: Path) -> None:
 
 # ── chave ──────────────────────────────────────────────────────────────
 
-def _entrada(db_path: Path) -> str:
+def _entrada(db_path: Path, loja: Optional[bool] = None) -> str:
+    """LOJA-03: no Kami Desktop (Store) leva "loja-", como a dos segredos (crypto.py)."""
+    from app import crypto
+
     pasta = str(db_path.parent.resolve())
-    return "chave-do-banco-" + hashlib.sha256(pasta.encode("utf-8")).hexdigest()[:16]
+    prefixo = "loja-" if (crypto.da_loja() if loja is None else loja) else ""
+    return "chave-do-banco-" + prefixo + hashlib.sha256(pasta.encode("utf-8")).hexdigest()[:16]
+
+
+def esquecer(db_path: Path) -> None:
+    """Esquece modo e chave em memória de uma pasta (LOJA-03: o banco acabou de chegar)."""
+    _modos.pop(str(db_path), None)
+    _chaves.pop(str(db_path.parent), None)
 
 
 def _cofre():

@@ -90,8 +90,8 @@ test(
       assert.match(caixa.querySelector('[data-ia="copiar-codigo"]').textContent, /copiado/);
     });
 
-    await t.test("resposta completa: copiar e refazer (sem continuar)", async () => {
-      assert.deepEqual(acoes(), ["copiar", "refazer"]);
+    await t.test("resposta completa: copiar, relatar e refazer (sem continuar)", async () => {
+      assert.deepEqual(acoes(), ["copiar", "relatar", "refazer"]);
       $('.ia-msg--kami:last-child [data-ia="copiar"]').click();
       await espera(20);
       assert.match(copiado, /^Fluxo:/);
@@ -112,9 +112,9 @@ test(
       resposta = [{ tipo: "inicio", conversa_id: "c1" }, { tipo: "texto", delta: "começo" }, { tipo: "fim", motivo: "limite" }];
       await perguntar("explica tudo");
       assert.ok($(".ia-msg--kami:last-child .ia-interrompida"));
-      assert.deepEqual(acoes(), ["copiar", "continuar", "refazer"]);
-      // só a última resposta tem continuar/refazer
-      assert.deepEqual([...doc.querySelectorAll(".ia-msg--kami")[0].querySelectorAll(".ia-acoes .ia-acao")].map((b) => b.dataset.ia), ["copiar"]);
+      assert.deepEqual(acoes(), ["copiar", "relatar", "continuar", "refazer"]);
+      // só a última resposta tem continuar/refazer; copiar e relatar, todas
+      assert.deepEqual([...doc.querySelectorAll(".ia-msg--kami")[0].querySelectorAll(".ia-acoes .ia-acao")].map((b) => b.dataset.ia), ["copiar", "relatar"]);
       resposta = [{ tipo: "inicio", conversa_id: "c1" }, { tipo: "texto", delta: " e fim." }, { tipo: "fim", motivo: "fim" }];
       $('[data-ia="continuar"]').click();
       await espera(20);
@@ -122,7 +122,24 @@ test(
       assert.equal(ultimoPedido().acao, "continuar");
       assert.equal($(".ia-msg--kami:last-child .ia-msg-texto").textContent, "começo e fim.");
       assert.equal($(".ia-msg--kami:last-child .ia-interrompida"), null);
-      assert.deepEqual(acoes(), ["copiar", "refazer"]);
+      assert.deepEqual(acoes(), ["copiar", "relatar", "refazer"]);
+    });
+
+    await t.test("P-207: relatar abre o relato em sobre, preenchido e sem diagnóstico", async () => {
+      // a primeira resposta (não a última): leva a pergunta que a gerou
+      doc.querySelectorAll(".ia-msg--kami")[0].querySelector('[data-ia="relatar"]').click();
+      await ate(() => $("#cfg-ret-texto")?.value);
+      assert.ok($(".cfg-tab.on[data-tab='sobre']"), "abre na aba sobre");
+      assert.equal($("#cfg-ret-tipo").value, "resposta");
+      assert.equal($("#cfg-ret-diag").checked, false);
+      const texto = $("#cfg-ret-texto").value;
+      assert.equal(texto.split("\n")[0], "O que há de errado nesta resposta: ");
+      assert.match(texto, /--- pergunta ---\ndesenha o fluxo\n/);
+      assert.match(texto, /--- resposta do assistente \(Ollama · qwen2\.5:7b\) ---\noutra versão$/);
+      assert.equal(doc.activeElement, $("#cfg-ret-texto"));
+      assert.equal($("#cfg-ret-texto").selectionStart, texto.indexOf("\n"));
+      const { closeConfiguracoesModal } = await import("../../frontend/js/modals/configuracoes-modal.js");
+      closeConfiguracoesModal();
     });
 
     await t.test("o que foi enviado: dados recolhidos, com o JSON indentado", async () => {

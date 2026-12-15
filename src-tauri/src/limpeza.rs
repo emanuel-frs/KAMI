@@ -67,7 +67,11 @@ pub fn remover_tudo_do_computador(app: AppHandle, abrir_desinstalador: bool) -> 
     }
 
     #[cfg(target_os = "windows")]
-    if abrir_desinstalador {
+    if abrir_desinstalador && crate::pacote::no_pacote() {
+        // LOJA-02: o Kami Desktop (Store) sai por configurações › aplicativos
+        use tauri_plugin_opener::OpenerExt;
+        let _ = app.opener().open_url("ms-settings:appsfeatures", None::<&str>);
+    } else if abrir_desinstalador {
         // o NSIS do Tauri deixa o desinstalador ao lado do kami.exe
         if let Some(desinstalador) = std::env::current_exe()
             .ok()
@@ -86,10 +90,12 @@ pub fn remover_tudo_do_computador(app: AppHandle, abrir_desinstalador: bool) -> 
 
 /// Chamado na saída do app (RunEvent::Exit): com a remoção pedida, apaga as
 /// pastas do webview (`com.kami.app` em dados, dados locais e cache).
-/// Não roda com KAMI_DATA_DIR definido (modo demo, testes): essas pastas são
-/// do identificador do app, as MESMAS do Kami de verdade da pessoa.
+/// Não roda com KAMI_DATA_DIR definido de fora (modo demo, testes): essas
+/// pastas são do identificador do app, as MESMAS do Kami de verdade da
+/// pessoa. (No pacote da Store o próprio Kami define KAMI_DATA_DIR — aí
+/// roda, e as pastas são as do pacote.)
 pub fn ao_sair(app: &AppHandle) {
-    if !removendo() || std::env::var_os("KAMI_DATA_DIR").is_some_and(|d| !d.is_empty()) {
+    if !removendo() || crate::pacote::dados_de_fora() {
         return;
     }
     let caminhos = app.path();

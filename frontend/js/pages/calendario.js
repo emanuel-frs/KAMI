@@ -75,10 +75,10 @@ function toEventoRecord(e) {
 }
 
 const statusLabels = () => ({
-  aberta: "aberta",
-  pendente: "pendente",
-  paga: "paga",
-  ativa: "ativa",
+  aberta: t("calendario.status_aberta"),
+  pendente: t("calendario.status_pendente"),
+  paga: t("calendario.status_paga"),
+  ativa: t("calendario.status_ativa"),
   concluida: t("calendario.concluida"),
 });
 

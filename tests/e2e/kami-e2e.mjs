@@ -48,6 +48,14 @@
  *   KAMI_E2E_PYTHON         python pra rodar o seed (padrão: python3 / python no Windows)
  *   KAMI_E2E_OUT            pasta dos prints e do log (padrão: ./e2e-output)
  *   KAMI_E2E_RAPIDO         "1": um tamanho de janela só (pra iterar no teste)
+ *   KAMI_E2E_PACOTE         "1": o app é o Kami Desktop, do pacote MSIX (LOJA-01/02):
+ *                           atualizações pela Store, início com o sistema pela
+ *                           StartupTask, ícone da cor só na janela
+ *   KAMI_E2E_DADOS          onde criar a pasta de dados do teste (padrão: a
+ *                           pasta temporária). LOJA-01: no app instalado
+ *                           como pacote MSIX, o que fica em AppData (a
+ *                           temporária inclusa) pode ser desviado pra área
+ *                           do pacote — aí o teste não acharia a porta
  *
  * Uso local (Linux; sem janela na tela, com o mutter headless do GNOME):
  *   mutter --headless --wayland --no-x11 --wayland-display=kami-e2e --virtual-monitor 2000x1200 &
@@ -55,7 +63,7 @@
  */
 import { spawn, execSync, execFileSync } from "node:child_process";
 import { createServer } from "node:http";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync, copyFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync, copyFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -68,7 +76,8 @@ const NATIVE_DRIVER = process.env.KAMI_E2E_NATIVE_DRIVER || "";
 const PYTHON = process.env.KAMI_E2E_PYTHON || (IS_WINDOWS ? "python" : "python3");
 const OUT = resolve(process.env.KAMI_E2E_OUT || "e2e-output");
 const RAPIDO = process.env.KAMI_E2E_RAPIDO === "1";
-const DATA_DIR = mkdtempSync(join(tmpdir(), "kami-e2e-"));
+const PACOTE = process.env.KAMI_E2E_PACOTE === "1";
+const DATA_DIR = mkdtempSync(join(process.env.KAMI_E2E_DADOS || tmpdir(), "kami-e2e-"));
 // Linux: casa descartável do app do teste (ver o topo)
 const HOME_E2E = IS_WINDOWS ? null : mkdtempSync(join(tmpdir(), "kami-e2e-home-"));
 const APP_ENV = {
@@ -204,12 +213,28 @@ function provedorFalso() {
 
 // sem passar pelo cmd (execFileSync com argumentos): nada de aspas escapadas
 const ps = (script) => execFileSync("powershell", ["-NoProfile", "-NonInteractive", "-Command", script], { encoding: "utf8" }).trim();
+// LOJA-02: a família do pacote do Kami Desktop (no modo pacote)
+let familia = null;
 
 async function main() {
-  if (!APP || !existsSync(APP)) throw new Error(`KAMI_E2E_APP não aponta pra um executável: ${APP}`);
+  // lstat, não existsSync: o alias de um pacote MSIX (WindowsApps\kami-desktop.exe,
+  // LOJA-01) é um ponto de reanálise que o stat comum não segue
+  const appExiste = () => {
+    try {
+      lstatSync(APP);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  if (!APP || !appExiste()) throw new Error(`KAMI_E2E_APP não aponta pra um executável: ${APP}`);
   mkdirSync(OUT, { recursive: true });
   rmSync(join(OUT, "kami-backend.log"), { force: true }); // o de uma rodada anterior
   log(`app: ${APP}`);
+  if (PACOTE) {
+    familia = ps("(Get-AppxPackage -Name emanuel-frs.KamiDesktop).PackageFamilyName");
+    log(`pacote: ${familia}`);
+  }
   log(`dados: ${DATA_DIR}`);
 
   const driverArgs = NATIVE_DRIVER ? ["--native-driver", NATIVE_DRIVER] : [];
@@ -278,6 +303,20 @@ async function main() {
     // ("hábitos", "PIN errado"…), então fixa português, real e Brasil
     const perfil = await api("/api/perfil", { method: "PUT", body: JSON.stringify({ idioma: "pt", moeda: "BRL", pais: "BR" }) });
     if (perfil.body?.idioma !== "pt") fail(`não deu pra fixar o português: ${JSON.stringify(perfil)}`);
+    if (PACOTE) {
+      // LOJA-03: o 1º uso do Kami Desktop avisa que desinstalar apaga os
+      // dados e sugere a pasta extra das cópias — uma vez só
+      try {
+        await waitFor("o aviso do kami desktop", () => visivel("#kami-desktop-aviso"), { timeout: 30000 });
+        const texto = await wd.execute("return document.getElementById('kami-desktop-aviso').innerText");
+        if (!/desinstal|uninstall/i.test(texto)) fail(`o aviso do kami desktop não fala da desinstalação: ${texto}`);
+        await print("kami-desktop-aviso");
+        log("aviso do 1º uso do kami desktop na tela");
+      } catch (e) {
+        fail(`aviso do 1º uso do kami desktop: ${e.message}`);
+      }
+      await api("/api/sistema/migracao-exe/boas-vindas-vista", { method: "POST", body: "{}" });
+    }
     await wd.refresh();
     await waitFor("os widgets do núcleo", () => wd.execute("return document.querySelectorAll('.card').length > 0"), { timeout: 60000 });
     await waitFor("a animação de abertura acabar", async () => !(await wd.execute("return !!document.querySelector('.boot-splash')")), { timeout: 15000 });
@@ -306,24 +345,36 @@ async function main() {
     // atalho do Menu Iniciar (cria um Kami.lnk de teste, que o comando tem
     // que apontar pro .ico da cor e depois de volta pro executável).
     const LNK = "$env:APPDATA\\Microsoft\\Windows\\Start Menu\\Programs\\Kami.lnk";
-    if (IS_WINDOWS) {
+    // LOJA-02: no pacote não há Kami.lnk do Kami Desktop — e um que exista
+    // (o do .exe) não é dele: tem que ficar intocado
+    const ATALHO = IS_WINDOWS;
+    if (ATALHO) {
       ps(`$s=(New-Object -ComObject WScript.Shell).CreateShortcut("${LNK}"); $s.TargetPath="${APP}"; $s.Save()`);
     }
     const onde = await wd.execute("return window.__TAURI__.core.invoke('aplicar_icone_tema', { preenchimento: '#e08fa0', contorno: '#000000' })");
     log(`ícone coral aplicado em: ${JSON.stringify(onde)}`);
     if (!Array.isArray(onde) || !onde.includes("janela")) fail(`ícone na cor de destaque: ${JSON.stringify(onde)}`);
-    if (IS_WINDOWS) {
+    if (ATALHO && PACOTE) {
+      const icone = ps(`(New-Object -ComObject WScript.Shell).CreateShortcut("${LNK}").IconLocation`);
+      if (/kami-e08fa0/i.test(icone) || onde?.includes("lançador")) fail(`no pacote o atalho de fora não pode mudar: ${icone} ${JSON.stringify(onde)}`);
+      else log("pacote: atalho de fora intocado, só a janela mudou");
+    } else if (ATALHO) {
       const icone = ps(`(New-Object -ComObject WScript.Shell).CreateShortcut("${LNK}").IconLocation`);
       if (!/kami-e08fa0-000000\.ico,0$/i.test(icone)) fail(`atalho do Menu Iniciar não apontou pro ícone coral: ${icone}`);
       else log("atalho do Menu Iniciar na cor coral");
     }
     await wd.execute("return window.__TAURI__.core.invoke('aplicar_icone_tema', { preenchimento: null, contorno: null })");
-    if (IS_WINDOWS) {
+    if (ATALHO && PACOTE) {
+      // LOJA-02: desligar também não mexe no atalho de fora (fica sem ícone próprio)
+      const icone = ps(`(New-Object -ComObject WScript.Shell).CreateShortcut("${LNK}").IconLocation`);
+      if (/kami-[0-9a-f]{6}/i.test(icone)) fail(`no pacote, desligar mexeu no atalho de fora: ${icone}`);
+      else log("pacote: desligar deixou o atalho de fora intocado");
+    } else if (ATALHO) {
       const icone = ps(`(New-Object -ComObject WScript.Shell).CreateShortcut("${LNK}").IconLocation`);
       if (!/kami\.exe,0$/i.test(icone)) fail(`desligar não devolveu o ícone do executável ao atalho: ${icone}`);
       else log("desligar devolveu o ícone padrão ao atalho");
-      ps(`Remove-Item "${LNK}" -ErrorAction SilentlyContinue`);
     }
+    if (ATALHO) ps(`Remove-Item "${LNK}" -ErrorAction SilentlyContinue`);
 
     // 2. telas × tamanhos (+ paleta e captura abertas, CONF-09)
     for (const [w, h] of SIZES) {
@@ -486,7 +537,12 @@ async function main() {
       await waitFor("configurações", () => visivel('.cfg-tab[data-tab="sobre"]'), { timeout: 5000 });
       await clicar('.cfg-tab[data-tab="sobre"]');
       await waitFor("a seção de atualizações", () => visivel("#cfg-atualiza"), { timeout: 5000 });
-      if (!(await wd.execute("return document.getElementById('cfg-atualiza-procurar').checked"))) throw new Error("\"procurar atualizações\" deveria começar ligado (P-88)");
+      if (PACOTE) {
+        // LOJA-02: quem atualiza o Kami Desktop é a Store — nada de procurar pelo GitHub
+        const texto = await wd.execute("return document.querySelector('#cfg-atualiza .settings-desc').innerText");
+        if (!/microsoft store/i.test(texto)) throw new Error(`no pacote, sobre deveria dizer que a Store atualiza: ${texto}`);
+        if (await visivel("#cfg-atualiza-agora")) throw new Error("no pacote não deveria haver \"procurar agora\"");
+      } else if (!(await wd.execute("return document.getElementById('cfg-atualiza-procurar').checked"))) throw new Error("\"procurar atualizações\" deveria começar ligado (P-88)");
       await print("configuracoes-sobre");
       await wd.keys("Escape");
     });
@@ -814,6 +870,13 @@ async function main() {
         if (!depois.ollama.rodando) throw new Error(`o Ollama instalado não respondeu: ${JSON.stringify(depois.ollama)}`);
         if (!depois.instalacao.pelo_kami) throw new Error("instalou mas não marcou como instalado pelo Kami");
         log(`  Ollama ${depois.ollama.versao} instalado e respondendo`);
+        if (PACOTE) {
+          // P-203: o instalador do Ollama, aberto de dentro do pacote, grava
+          // na pasta de verdade ou na área do pacote (some ao desinstalar o Kami)?
+          const real = ps("Test-Path \"$env:LOCALAPPDATA\\Programs\\Ollama\\ollama.exe\"");
+          const virtual = ps(`Test-Path "$env:LOCALAPPDATA\\Packages\\${familia}\\LocalCache\\Local\\Programs\\Ollama\\ollama.exe"`);
+          log(`  P-203: ollama.exe na pasta real: ${real}; na área do pacote: ${virtual}`);
+        }
         await irPara("nucleo");
         await abrirSecaoLocal();
         await print("ollama-instalado");
@@ -860,7 +923,33 @@ async function main() {
       const f = readdirSync(pasta).map((n) => readFileSync(join(pasta, n), "utf8")).find((t) => t.includes(APP));
       return f || null;
     };
-    await etapa("iniciar com o sistema: entrada criada e removida", async () => {
+    // LOJA-02: no pacote é a StartupTask "KamiInicio" do manifesto. O
+    // estado que o app lê é o do Windows (StartupTask.State); por fora,
+    // o mesmo estado fica no registro do pacote (2 = ligada)
+    const tarefaInicio = () => {
+      const v = ps(
+        `(Get-ItemProperty -Path 'HKCU:\\Software\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\CurrentVersion\\AppModel\\SystemAppData\\${familia}\\KamiInicio' -Name State -ErrorAction SilentlyContinue).State`,
+      );
+      return v === "" ? null : Number(v);
+    };
+    // true/false; null = não deu pra ver de fora
+    const inicioNoSistema = () => {
+      if (!PACOTE) return !!entrada();
+      const estado = tarefaInicio();
+      return estado === null ? null : estado === 2;
+    };
+    if (PACOTE)
+      await etapa("iniciar com o sistema pela StartupTask do pacote (LOJA-02)", async () => {
+        await invoke("janela_definir", { campo: "iniciar_com_sistema", valor: true });
+        if (!(await invoke("janela_preferencias")).iniciar_com_sistema) throw new Error("o Windows não diz que a StartupTask ligou");
+        const ligada = tarefaInicio();
+        log(`  StartupTask ligada; no registro do pacote: ${ligada === null ? "não encontrada (conferido pelo app)" : `State=${ligada}`}`);
+        if (ligada !== null && ligada !== 2) throw new Error(`a StartupTask não ficou ligada no registro (State=${ligada})`);
+        await invoke("janela_definir", { campo: "iniciar_com_sistema", valor: false });
+        if ((await invoke("janela_preferencias")).iniciar_com_sistema) throw new Error("desligar não desligou a StartupTask");
+        if (tarefaInicio() === 2) throw new Error("a StartupTask continuou ligada no registro");
+      });
+    else await etapa("iniciar com o sistema: entrada criada e removida", async () => {
       await invoke("janela_definir", { campo: "iniciar_com_sistema", valor: true });
       const criada = entrada();
       if (!criada) throw new Error("nenhuma entrada de início com o sistema apontando pro app");
@@ -880,13 +969,14 @@ async function main() {
     if (existsSync(join(DATA_DIR, "kami-backend.log"))) copyFileSync(join(DATA_DIR, "kami-backend.log"), join(OUT, "kami-backend.log"));
     await etapa("remover tudo do kami deste computador (DIST-03)", async () => {
       // o nome da entrada no cofre é o do backend (app/crypto.py::_entry_user)
-      const usuarioCofre = "chave-dos-segredos-" + createHash("sha256").update(realpathSync.native(DATA_DIR)).digest("hex").slice(0, 16);
+      // LOJA-03: no Kami Desktop o nome leva "loja-" (o desinstalador do .exe não o reconhece)
+      const usuarioCofre = `chave-dos-segredos-${PACOTE ? "loja-" : ""}` + createHash("sha256").update(realpathSync.native(DATA_DIR)).digest("hex").slice(0, 16);
       const noCofre = () => ps("cmdkey /list | Out-String -Width 4096").includes(usuarioCofre);
       if (IS_WINDOWS && !noCofre()) throw new Error(`a chave das senhas não estava no cofre antes (${usuarioCofre})`);
       const lancador = HOME_E2E && join(HOME_E2E, ".local", "share", "applications", "Kami.desktop");
       await invoke("janela_definir", { campo: "iniciar_com_sistema", valor: true });
       const onde = await wd.execute("return window.__TAURI__.core.invoke('aplicar_icone_tema', { preenchimento: '#e08fa0', contorno: '#000000' })");
-      if (!entrada()) throw new Error("o início com o sistema não ligou antes de remover");
+      if (inicioNoSistema() === false) throw new Error("o início com o sistema não ligou antes de remover");
 
       await clicar("#btn-open-settings");
       await waitFor("configurações", () => visivel('.cfg-tab[data-tab="backup"]'), { timeout: 5000 });
@@ -900,7 +990,7 @@ async function main() {
       await waitFor("a confirmação", () => visivel("#cm-confirm-btn"), { timeout: 5000 });
       await clicar("#cm-confirm-btn").catch(() => {}); // o app fecha no meio
       await waitFor("a pasta de dados apagada", () => !existsSync(DATA_DIR), { timeout: 30000 });
-      if (entrada()) throw new Error("o início com o sistema ficou");
+      if (inicioNoSistema() === true) throw new Error("o início com o sistema ficou");
       if (onde?.includes("lançador") && existsSync(lancador)) throw new Error(`o lançador com o ícone da cor ficou: ${lancador}`);
       if (IS_WINDOWS && noCofre()) throw new Error("a chave das senhas ficou no cofre");
       // SEG-08: a chave do banco cifrado (fica no cofre depois de desligar a cifra) sai junto

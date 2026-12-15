@@ -167,6 +167,26 @@ Manager go too. To uninstall without questions: `uninstall.exe /S` (keeps
 the data) or `uninstall.exe /S /APAGARDADOS`, in Kami's folder
 (`%LOCALAPPDATA%\Kami`).
 
+### Kami Desktop (Microsoft Store) — coming soon
+
+Kami will also be on the Microsoft Store as **Kami Desktop**. It updates
+through the Store and doesn't show the SmartScreen warning.
+
+> **Warning: uninstalling Kami Desktop deletes your data.** Windows
+> removes the app's folder along with it, including notes, passwords and
+> automatic copies. The first time you open it, Kami suggests choosing an
+> **extra copies folder** outside the app (the notice itself has a button for it) — put it
+> somewhere that isn't removed on uninstall, like `Documents` or a USB
+> drive.
+
+If you already use Kami installed from the `.exe`, Kami Desktop copies
+your data **once**, the first time it opens, and only while the old Kami
+is closed. The copy is all or nothing: if it fails midway, none of it is
+used and you can try again. The original data in `%APPDATA%\kami` isn't
+changed, and stays there even if you later uninstall the `.exe` Kami.
+From then on the two are independent: what you change in one doesn't
+show up in the other.
+
 ## Removing everything Kami put on this computer
 
 Done using Kami on this machine? In **settings › backup and data › remove

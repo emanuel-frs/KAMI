@@ -22,6 +22,7 @@ import {
   comoAtualiza,
 } from "../../components/atualizacao.js";
 import { store } from "../../state/store.js";
+import { daLoja } from "../../components/canal.js";
 import { t } from "../../i18n.js";
 
 // ── aba sobre (CONF-06) ────────────────────────────────────────────────
@@ -58,6 +59,7 @@ export function buildSobrePanel() {
           <select id="cfg-ret-tipo" aria-label="${t("sobre.retorno.tipo")}">
             <option value="bug">${t("sobre.retorno.tipo_bug")}</option>
             <option value="ideia">${t("sobre.retorno.tipo_ideia")}</option>
+            <option value="resposta">${t("sobre.retorno.tipo_resposta")}</option>
           </select>
         </div>
         <div class="field">
@@ -119,7 +121,7 @@ async function loadDiagnostico(wrap) {
 // encontrada, mesmo a que foi "pulada" no sino.
 function renderAtualizacao(wrap) {
   const sec = wrap.querySelector("#cfg-atualiza");
-  if (!sec) return;
+  if (!sec || daLoja()) return; // LOJA-02: sem os controles do atualizador
   const { disponivel, ultimaConsulta, ligado, instalando } = estadoAtualizacao();
   wrap.querySelector("#cfg-atualiza-procurar").checked = ligado;
   const instalar = wrap.querySelector("#cfg-atualiza-instalar");
@@ -141,6 +143,14 @@ function renderAtualizacao(wrap) {
 
 function wireAtualizacao(wrap) {
   const sec = wrap.querySelector("#cfg-atualiza");
+  if (daLoja()) {
+    // LOJA-02: o Kami Desktop é atualizado pela Microsoft Store
+    sec.hidden = false;
+    sec.querySelector(".settings-desc").textContent = t("sobre.pela_loja");
+    // remove em vez de esconder: o display do .form-actions venceria o [hidden]
+    sec.querySelectorAll(".cfg-toggle, .form-actions, .settings-status").forEach((el) => el.remove());
+    return;
+  }
   if (!temAtualizador()) return;
   sec.hidden = false;
   window.addEventListener("kami:atualizacao", () => renderAtualizacao(wrap));
@@ -287,12 +297,43 @@ function wireRetorno(wrap) {
   });
 }
 
+function carregarSobre(wrap) {
+  loadDiagnostico(wrap);
+  renderAtualizacao(wrap);
+  carregarContasRetorno(wrap);
+}
+
+/** Aberto direto na aba (sem o clique). Com `relato` (P-207, vindo de
+ *  "relatar esta resposta" do assistente), o relato já vem preenchido,
+ *  sem o diagnóstico, e o cursor fica na linha pra pessoa escrever. */
+export function abrirSobre(wrap, relato = null) {
+  carregarSobre(wrap);
+  const texto = wrap.querySelector("#cfg-ret-texto");
+  texto.rows = relato ? 12 : 4; // a resposta citada cabe sem rolar
+  if (!relato) return;
+  const tipo = wrap.querySelector("#cfg-ret-tipo");
+  tipo.value = relato.tipo;
+  refreshCustomSelect(tipo);
+  wrap.querySelector("#cfg-ret-diag").checked = false;
+  wrap.querySelector("#cfg-ret-falta-conta").hidden = true;
+  const status = wrap.querySelector("#cfg-ret-status");
+  status.textContent = "";
+  status.classList.remove("settings-status--visible");
+  texto.value = relato.texto.slice(0, Number(texto.maxLength) > 0 ? texto.maxLength : undefined);
+  const fimDaLinha = texto.value.indexOf("\n");
+  const cursor = fimDaLinha < 0 ? texto.value.length : fimDaLinha;
+  texto.setSelectionRange(cursor, cursor);
+  texto.scrollTop = 0;
+  // o modal põe o foco no 1º campo um quadro depois de abrir
+  // (modal-accessibility.js); data-autofocus faz ele escolher este — só
+  // desta vez
+  texto.setAttribute("data-autofocus", "");
+  texto.addEventListener("blur", () => texto.removeAttribute("data-autofocus"), { once: true });
+  texto.focus();
+}
+
 export function wireSobreTab(wrap) {
-  wrap.querySelector('.cfg-tab[data-tab="sobre"]').addEventListener("click", () => {
-    loadDiagnostico(wrap);
-    renderAtualizacao(wrap);
-    carregarContasRetorno(wrap);
-  });
+  wrap.querySelector('.cfg-tab[data-tab="sobre"]').addEventListener("click", () => carregarSobre(wrap));
   wireAtualizacao(wrap);
   wireRetorno(wrap);
   wrap.querySelector("#cfg-diag-copy").addEventListener("click", async () => {

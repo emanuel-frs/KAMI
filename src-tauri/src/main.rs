@@ -457,8 +457,27 @@ mod atualizacao; // DIST-01: aviso de versão nova e atualização pelo app
 mod icone_tema; // ICO-01: ícone do app na cor de destaque
 mod limpeza; // DIST-03: remover tudo do Kami deste computador
 mod janela; // ORG-05: bandeja e iniciar com o sistema
+mod pacote; // LOJA-02: Kami Desktop, o pacote da Microsoft Store
+
+/// LOJA-03: o Kami Desktop (pacote da Microsoft Store) usa um identificador
+/// próprio. No Windows o single-instance faz do identificador o nome do
+/// mutex: com o mesmo nome, abrir o Kami Desktop com o Kami do .exe aberto
+/// só trazia o antigo pra frente e fechava. E as pastas do webview
+/// (%LOCALAPPDATA%\com.kami.app) também saem do identificador — com o mesmo,
+/// o pacote alteraria no lugar os arquivos do Kami antigo.
+fn contexto() -> tauri::Context<tauri::Wry> {
+    let mut contexto = tauri::generate_context!();
+    if pacote::no_pacote() {
+        contexto.config_mut().identifier = pacote::IDENTIFICADOR.into();
+    }
+    contexto
+}
 
 fn main() {
+    // LOJA-02: no pacote da Store, pasta de dados e canal antes de tudo
+    // (ainda sem outras threads; o backend herda as variáveis)
+    pacote::preparar_ambiente();
+
     // EST-03: o Electron (terminal do VS Code, por exemplo) põe
     // NO_AT_BRIDGE=1 em tudo o que abre, e o GTK então não liga a ponte de
     // acessibilidade — o Kami aberto de lá ficava invisível pro Orca (só
@@ -493,7 +512,8 @@ fn main() {
             janela::janela_textos_bandeja,
             atualizacao::atualizacao_procurar,
             atualizacao::atualizacao_instalar,
-            limpeza::remover_tudo_do_computador
+            limpeza::remover_tudo_do_computador,
+            pacote::app_canal
         ])
         .setup(|app| {
             // DIST-03: autostart apontando pra um programa que sumiu
@@ -503,7 +523,7 @@ fn main() {
             if janela::bandeja_ligada(app.handle()) {
                 if let Err(e) = janela::criar_bandeja(app.handle()) {
                     eprintln!("[kami] bandeja indisponível: {}", e);
-                } else if std::env::args().any(|a| a == janela::ARG_OCULTO) {
+                } else if std::env::args().any(|a| a == janela::ARG_OCULTO) || pacote::iniciado_pelo_sistema() {
                     if let Some(w) = app.get_webview_window("main") {
                         let _ = w.hide();
                     }
@@ -547,7 +567,7 @@ fn main() {
                 }
             }
         })
-        .build(tauri::generate_context!())
+        .build(contexto())
         .expect("erro ao rodar a aplicação Kami")
         .run(|app, event| {
             // "sair" da bandeja (app.exit) não passa pelo Destroyed da janela

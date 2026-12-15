@@ -25,7 +25,10 @@ segredos antigos irrecuperáveis sem ninguém saber por quê.
 
 Cada pasta de dados tem a própria entrada no cofre (o nome leva um
 hash do caminho), então o modo demo / KAMI_DATA_DIR de teste nunca
-mistura com os dados reais.
+mistura com os dados reais. No Kami Desktop, da Microsoft Store (LOJA-03),
+o nome leva também "loja-": o desinstalador do Kami do `.exe` (inclusive o
+de versões já instaladas) apaga, com "remover dados" marcado, toda entrada
+`chave-dos-segredos-<16 hex>` — a do Kami Desktop não pode ir junto.
 
 O que isto NÃO protege: outro programa rodando com o seu usuário pode
 pedir a chave ao cofre como o Kami pede (fora do modelo de ameaça —
@@ -71,9 +74,28 @@ _fernet = None
 _estado = None  # {"local", "cofre", "motivo"} depois de carregar
 
 
+def da_loja() -> bool:
+    """Kami Desktop, o pacote da Microsoft Store (o Rust põe KAMI_CANAL=loja)."""
+    return os.environ.get("KAMI_CANAL") == "loja"
+
+
+def entrada_da_pasta(pasta, loja: bool | None = None) -> str:
+    """O nome da entrada no cofre da chave dos segredos de uma pasta de dados."""
+    caminho = str(pasta.resolve()) if hasattr(pasta, "resolve") else str(pasta)
+    prefixo = "loja-" if (da_loja() if loja is None else loja) else ""
+    return "chave-dos-segredos-" + prefixo + hashlib.sha256(caminho.encode("utf-8")).hexdigest()[:16]
+
+
 def _entry_user() -> str:
-    pasta = str(KEY_PATH.parent.resolve())
-    return "chave-dos-segredos-" + hashlib.sha256(pasta.encode("utf-8")).hexdigest()[:16]
+    return entrada_da_pasta(KEY_PATH.parent)
+
+
+def recarregar() -> None:
+    """Esquece a chave carregada (LOJA-03: a pasta de dados acabou de mudar)."""
+    global _fernet, _estado
+    with _lock:
+        _fernet = None
+        _estado = None
 
 
 def _abrir_cofre():

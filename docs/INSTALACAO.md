@@ -174,6 +174,26 @@ desinstalar sem perguntas: `uninstall.exe /S` (mantém os dados) ou
 `uninstall.exe /S /APAGARDADOS`, na pasta do Kami
 (`%LOCALAPPDATA%\Kami`).
 
+### Kami Desktop (Microsoft Store) — em breve
+
+O Kami também vai estar na Microsoft Store com o nome **Kami Desktop**.
+Ele se atualiza pela própria Store e não mostra o aviso do SmartScreen.
+
+> **Atenção: desinstalar o Kami Desktop apaga os seus dados.** O Windows
+> remove junto a pasta do app, com as notas, as senhas e as cópias
+> automáticas. Na primeira vez que você abrir, o Kami sugere escolher uma
+> **pasta extra de cópias** fora do app (o próprio aviso tem um botão para isso) — guarde-a
+> num lugar que não some com a desinstalação, como `Documentos` ou um
+> pendrive.
+
+Se você já usa o Kami instalado pelo `.exe`, o Kami Desktop copia os seus
+dados **uma única vez**, na primeira abertura, e só com o Kami antigo
+fechado. A cópia é inteira ou nada: se falhar no meio, nada é usado e
+você pode tentar de novo. Os dados originais em `%APPDATA%\kami` não são
+alterados, e continuam lá mesmo se você desinstalar o Kami do `.exe`
+depois. A partir daí, os dois são independentes: o que você muda num não
+aparece no outro.
+
 ## Remover tudo do Kami deste computador
 
 Vai parar de usar o Kami nesta máquina? Em **configurações › backup e

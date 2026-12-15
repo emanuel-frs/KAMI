@@ -64,6 +64,16 @@ ROTAS_LIVRES = {
     ("POST", "/api/sistema/erro-frontend"),
 }
 
+# LOJA-03: cópia dos dados do Kami do .exe pendente (o banco nem abriu) —
+# só a tela que resolve
+ROTAS_LIVRES_MIGRACAO = {
+    ("GET", "/health"),
+    ("GET", "/api/sistema/migracao-exe"),
+    ("POST", "/api/sistema/migracao-exe/tentar"),
+    ("POST", "/api/sistema/migracao-exe/comecar-do-zero"),
+    ("POST", "/api/sistema/erro-frontend"),
+}
+
 # SEG-08: banco cifrado sem a chave — só o estado e o código de recuperação
 ROTAS_LIVRES_SEM_CHAVE = {
     ("GET", "/health"),
@@ -300,8 +310,22 @@ class BloqueioMiddleware:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        from app import cifra_troca
+        from app import cifra_troca, migracao_exe
 
+        if (
+            scope["type"] == "http"
+            and scope["method"] != "OPTIONS"
+            and (scope["method"], scope["path"]) not in ROTAS_LIVRES_MIGRACAO
+            and migracao_exe.pendente()
+        ):
+            from starlette.responses import JSONResponse
+
+            resp = JSONResponse(
+                status_code=423,
+                content={"detail": "os dados do kami antigo ainda não foram copiados", "codigo": "migracao_pendente"},
+            )
+            await resp(scope, receive, send)
+            return
         if (
             scope["type"] == "http"
             and scope["method"] != "OPTIONS"
