@@ -63,6 +63,9 @@ pub fn familia() -> Option<&'static str> {
     FAMILIA.get_or_init(ler_familia).as_deref()
 }
 
+/// Identificador do app dentro do pacote (o do .exe é com.kami.app).
+pub const IDENTIFICADOR: &str = "com.kami.desktop";
+
 pub fn no_pacote() -> bool {
     familia().is_some()
 }

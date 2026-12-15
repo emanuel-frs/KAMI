@@ -120,7 +120,7 @@ async function loadDiagnostico(wrap) {
 // encontrada, mesmo a que foi "pulada" no sino.
 function renderAtualizacao(wrap) {
   const sec = wrap.querySelector("#cfg-atualiza");
-  if (!sec) return;
+  if (!sec || daLoja()) return; // LOJA-02: sem os controles do atualizador
   const { disponivel, ultimaConsulta, ligado, instalando } = estadoAtualizacao();
   wrap.querySelector("#cfg-atualiza-procurar").checked = ligado;
   const instalar = wrap.querySelector("#cfg-atualiza-instalar");

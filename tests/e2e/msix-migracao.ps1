@@ -120,6 +120,10 @@ Conferir ($r.pendente -and $r.motivo -eq "antigo_aberto") "tentar com o antigo a
 Fechar-Kami $false
 # o retrato da pasta antiga daqui em diante: nada do Kami Desktop pode mudá-la
 $antes = Hashes $antiga
+# e a pasta do webview do Kami antigo (o Kami Desktop tem identificador próprio)
+$webview = Join-Path $env:LOCALAPPDATA "com.kami.app"
+$antesWeb = Hashes $webview
+Relatar "- webview do Kami antigo: $($antesWeb.Count) arquivos"
 Relatar "- pasta antiga: $($antes.Count) arquivos ($((($antes.Keys | Sort-Object) -join ', ')))"
 $r = (Api $desktop POST "/api/sistema/migracao-exe/tentar").corpo
 Conferir ((-not $r.pendente) -and $r.estado -eq "feita") "fechado o antigo, a cópia acontece (estado: $($r.estado), erro: $($r.erro))"
@@ -134,6 +138,9 @@ Fechar-Kami $true
 $depois = Hashes $antiga
 $iguais = ($depois.Count -eq $antes.Count) -and -not ($antes.Keys | Where-Object { $depois[$_] -ne $antes[$_] })
 Conferir $iguais "nenhum arquivo da pasta do Kami antigo mudou (hash de $($antes.Count) arquivos)"
+$depoisWeb = Hashes $webview
+$iguaisWeb = ($depoisWeb.Count -eq $antesWeb.Count) -and -not ($antesWeb.Keys | Where-Object { $depoisWeb[$_] -ne $antesWeb[$_] })
+Conferir $iguaisWeb "a pasta do webview do Kami antigo também não mudou (hash de $($antesWeb.Count) arquivos)"
 $titulosAntigos = python -c "import sqlite3,sys; c=sqlite3.connect('file:'+sys.argv[1]+'?mode=ro&immutable=1', uri=True); print('|'.join(r[0] for r in c.execute('SELECT titulo FROM notas')))" (Join-Path $antiga "kami.db")
 Conferir (-not ($titulosAntigos -split '\|' -contains "nota do kami desktop")) "a nota nova do Kami Desktop não está no banco do Kami antigo"
 $virtual = Join-Path $env:LOCALAPPDATA "Packages\$familia\LocalCache\Roaming\kami"
