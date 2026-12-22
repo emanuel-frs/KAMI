@@ -179,7 +179,7 @@ jobs:
       # pra saber antes da tag que os segredos (chave + senha) e o script
       # funcionam. O pacote dos testes de instalação continua o original.
       # PR do Dependabot não recebe segredos: aí só avisa.
-      - name: Sign a copy of the .rpm with the repository key
+      - name: Sign a copy of the .rpm and build the dnf/apt repository
         shell: bash
         env:
           KAMI_REPO_GPG_PRIVATE_KEY: ${{ secrets.KAMI_REPO_GPG_PRIVATE_KEY }}
@@ -196,6 +196,13 @@ jobs:
           bash scripts/assinar_rpm.sh "$copia"
           # e a chave do segredo é a mesma que o repositório publica
           bash scripts/conferir_rpm_assinado.sh "$copia"
+          # REPO-02: o repositório do dnf/apt monta e assina com esses pacotes
+          sudo apt-get install -y createrepo-c apt-utils
+          pacotes="$RUNNER_TEMP/repo-pacotes"
+          mkdir -p "$pacotes"
+          mv "$copia" "$pacotes/"
+          cp "$(find src-tauri/target/release/bundle/deb -type f -name '*.deb' -print -quit)" "$pacotes/"
+          bash scripts/montar_repositorio.sh --saida "$RUNNER_TEMP/repo-linux" --pacotes "$pacotes"
 
       - name: Prepare installation-test assets
         shell: bash

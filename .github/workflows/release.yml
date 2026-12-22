@@ -366,3 +366,21 @@ jobs:
           sort -o checksummed-assets.txt checksummed-assets.txt
           diff -u published-assets.txt checksummed-assets.txt
           sha256sum --check --strict SHA256SUMS
+
+  # REPO-02: com a Release publicada, o Pages remonta o repositório do dnf e
+  # do apt com a versão nova (a partir daí o dnf/apt de quem usa já vê a
+  # atualização). Dispara na main: o ambiente github-pages só aceita a main.
+  # Pré-release não entra no repositório, então nem dispara.
+  update-linux-repository:
+    name: Update the dnf/apt repository on Pages
+    needs: verify-release
+    if: ${{ !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-22.04
+    permissions:
+      actions: write
+    steps:
+      - name: Run the Pages workflow on main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run pages.yml --ref main
