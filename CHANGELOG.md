@@ -4,6 +4,10 @@ Todas as mudanças notáveis do Kami são documentadas aqui.
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 versionamento por [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [2.3.0] - em desenvolvimento
+
+_Sprint 13 da evolução — Linux como os apps conhecidos (REPO-01 a REPO-05, FER-01): repositório próprio do dnf e do apt com pacotes assinados, instalação por um comando curto sem passar pelo GitHub, atualizações pelo próprio sistema e o conserto dos feriados de China e Malásia. Esta entrada é reescrita com o conteúdo e a data reais no fim da sprint._
+
 ## [2.2.0] - 2026-12-15
 
 _O Kami fica pronto para a Microsoft Store, como "Kami Desktop", instalado e atualizado pela própria Store; ele chega lá depois da certificação da Microsoft. Quem usa o instalador do site ou o Linux recebe a correção do e-mail, as traduções que faltavam e o "relatar esta resposta" no assistente._
