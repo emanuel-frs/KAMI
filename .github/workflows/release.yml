@@ -133,9 +133,10 @@ jobs:
           # REPO-01: o .rpm sai assinado com GPG (rpm 6 e o dnf conferem).
           # Assinar muda os bytes, então a assinatura do updater (o .rpm.sig,
           # que o app usa pra se atualizar pelo pkexec) é refeita DEPOIS.
+          # O rpmsign grava em <rpm>.sig: o do updater sai antes.
           for rpm in target/release/bundle/rpm/*.rpm; do
-            bash ../scripts/assinar_rpm.sh "$rpm"
             rm -f "$rpm.sig"
+            bash ../scripts/assinar_rpm.sh "$rpm"
             cargo tauri signer sign "$rpm"
           done
 
