@@ -51,7 +51,9 @@ daí o Kami se atualiza junto com o resto do sistema (`sudo dnf upgrade`,
 instalado pelo `.rpm`/`.deb` da Release passa para o do repositório sem
 perder nada. Se o repositório não responder, o script instala pela
 Release, como antes. Com `--version` ou `--sem-repositorio`, ele não
-adiciona o repositório.
+adiciona o repositório. Com o repositório adicionado, o Kami também
+aparece na busca do app de programas (GNOME Software / KDE Discover)
+depois que ele atualiza a lista.
 
 Prefere configurar o repositório à mão? Fedora:
 `sudo curl -fsSL https://emanuel-frs.github.io/KAMI/linux/kami.repo -o /etc/yum.repos.d/kami.repo && sudo dnf install kami`.

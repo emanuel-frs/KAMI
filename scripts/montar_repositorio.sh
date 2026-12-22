@@ -18,8 +18,12 @@
 #
 # Assina os índices (repomd.xml.asc, InRelease, Release.gpg) com a chave
 # dos secrets KAMI_REPO_GPG_PRIVATE_KEY / _PASSPHRASE.
-# Precisa de: gpg, createrepo_c, apt-ftparchive (apt-utils), rpm e, sem
-# --pacotes, gh (com GH_TOKEN).
+# REPO-05: junto vai o catálogo AppStream (do metainfo em packaging/linux),
+# pra o GNOME Software / KDE Discover acharem o Kami na busca, e o ícone
+# (kami-128.png).
+#
+# Precisa de: gpg, createrepo_c/modifyrepo_c, apt-ftparchive (apt-utils),
+# rpm, python3 e, sem --pacotes, gh (com GH_TOKEN).
 set -euo pipefail
 
 raiz="$(CDPATH='' cd "$(dirname "$0")/.." && pwd)"
@@ -105,9 +109,18 @@ assinar() {
 rm -rf "$saida"
 mkdir -p "$saida/rpm/pacotes" "$saida/deb/pool/main"
 
+# --- REPO-05: catálogo AppStream e ícone -----------------------------------
+versoes="$(for r in "$baixados"/*.rpm; do rpm -qp --qf '%{VERSION}\n' "$r" 2>/dev/null; done | sort -rVu | paste -sd, -)"
+python3 "$raiz/scripts/gerar_catalogo_appstream.py" \
+  --metainfo "$raiz/packaging/linux/io.github.emanuel_frs.KAMI.metainfo.xml" \
+  --url "$URL" --versoes "$versoes" \
+  --xml "$tmp/kami.xml.gz" --dep11 "$tmp/Components-amd64.yml.gz"
+cp "$raiz/src-tauri/icons/128x128.png" "$saida/kami-128.png"
+
 # --- 3. dnf -------------------------------------------------------------------
 cp "$baixados"/*.rpm "$saida/rpm/pacotes/"
 createrepo_c --quiet --no-database "$saida/rpm" >/dev/null
+modifyrepo_c --mdtype=appstream "$tmp/kami.xml.gz" "$saida/rpm/repodata" >/dev/null
 assinar --armor --detach-sign --output "$saida/rpm/repodata/repomd.xml.asc" \
   "$saida/rpm/repodata/repomd.xml"
 cat > "$saida/kami.repo" <<EOF
@@ -130,6 +143,11 @@ dists="$saida/deb/dists/stable"
 mkdir -p "$dists/main/binary-amd64"
 (cd "$saida/deb" && apt-ftparchive packages pool/main > dists/stable/main/binary-amd64/Packages)
 gzip -9n --keep "$dists/main/binary-amd64/Packages"
+mkdir -p "$dists/main/dep11"
+cp "$tmp/Components-amd64.yml.gz" "$dists/main/dep11/"
+# o apt só baixa o DEP-11 se o Release listar também o arquivo sem
+# compressão (como o Packages); ele baixa o .gz
+gzip -dc "$tmp/Components-amd64.yml.gz" > "$dists/main/dep11/Components-amd64.yml"
 apt-ftparchive \
   -o APT::FTPArchive::Release::Origin=Kami \
   -o APT::FTPArchive::Release::Label=Kami \

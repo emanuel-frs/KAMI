@@ -50,7 +50,9 @@ upgrade`, `sudo apt upgrade` or your distribution's update app), and
 from the Release `.rpm`/`.deb`, it switches to the repository one without
 losing anything. If the repository doesn't respond, the script installs
 from the Release, as before. With `--version` or `--sem-repositorio` it
-doesn't add the repository.
+doesn't add the repository. With the repository added, Kami also shows up
+in your software app's search (GNOME Software / KDE Discover) once it
+refreshes its list.
 
 Rather set up the repository by hand? Fedora:
 `sudo curl -fsSL https://emanuel-frs.github.io/KAMI/linux/kami.repo -o /etc/yum.repos.d/kami.repo && sudo dnf install kami`.

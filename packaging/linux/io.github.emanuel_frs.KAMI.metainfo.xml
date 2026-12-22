@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- REPO-05: metadados AppStream do Kami. Vão no .deb/.rpm
+     (/usr/share/metainfo) e, pelo scripts/montar_repositorio.sh, no
+     catálogo do repositório do dnf/apt: é por ele que o GNOME Software e o
+     KDE Discover acham o Kami na busca depois que o repositório foi
+     adicionado. Textos iguais aos da listagem da Store (docs/loja). -->
+<component type="desktop-application">
+  <id>io.github.emanuel_frs.KAMI</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary=https://github.com/emanuel-frs/KAMI/blob/main/LICENSE</project_license>
+
+  <name>Kami</name>
+  <summary>Organize career, finances, studies and goals like a game</summary>
+  <summary xml:lang="pt-BR">Organize carreira, finanças, estudos e metas como num jogo</summary>
+
+  <developer id="io.github.emanuel_frs">
+    <name>emanuel-frs</name>
+  </developer>
+
+  <description>
+    <p>Kami brings your career, finances, studies, goals and habits into one app and turns getting organized into a game: everything you record earns XP in one of five life attributes (Career, Finances, Learning, Organization and Goals), levels up and unlocks achievements.</p>
+    <p xml:lang="pt-BR">O Kami junta carreira, finanças, estudos, metas e hábitos num app só, e transforma a sua organização num jogo: cada coisa que você registra dá XP em um de cinco atributos de vida (Carreira, Finanças, Aprendizado, Organização e Metas), sobe de nível e libera conquistas.</p>
+    <p>Everything stays on your computer. There's no account, server or subscription, and Kami doesn't connect to any bank or card: accounts, cards and transactions are names and amounts you type yourself.</p>
+    <p xml:lang="pt-BR">Tudo fica no seu computador. Não existe conta, servidor nem assinatura, e o Kami não conecta banco nem cartão: contas, cartões e lançamentos são nomes e valores que você mesmo digita.</p>
+    <ul>
+      <li>Day streaks, daily and weekly missions, and 50 automatic achievements</li>
+      <li xml:lang="pt-BR">Sequência de dias, missões diárias e semanais e 50 conquistas automáticas</li>
+      <li>Finances: income on the right business day, bills, debts, installments, cards and a monthly view</li>
+      <li xml:lang="pt-BR">Finanças: renda no dia útil certo, contas, dívidas, parcelas, cartões e a visão do mês</li>
+      <li>Study tracks with milestones, goals weighted in XP, a career timeline and a calendar</li>
+      <li xml:lang="pt-BR">Trilhas de estudo com marcos, metas com peso no XP, linha do tempo da carreira e calendário</li>
+      <li>Notes, inbox, links, habits and reminders with system notifications</li>
+      <li xml:lang="pt-BR">Notas, caixa de entrada, links, hábitos e lembretes com notificação do sistema</li>
+      <li>Quick capture (Alt+Q) and search everything (Ctrl+K)</li>
+      <li xml:lang="pt-BR">Captura rápida (Alt+Q) e busca em tudo (Ctrl+K)</li>
+      <li>Optional AI assistant, off until you set up your own provider (cloud or local with Ollama or LM Studio)</li>
+      <li xml:lang="pt-BR">Assistente de IA opcional, desligado até você configurar o seu provedor (na nuvem ou local, com Ollama ou LM Studio)</li>
+      <li>Optional PIN, encrypted database and password-protected backups</li>
+      <li xml:lang="pt-BR">PIN opcional, banco cifrado e cópias com senha</li>
+      <li>10 languages, keyboard and screen reader support</li>
+      <li xml:lang="pt-BR">10 idiomas, teclado e leitor de tela</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">Kami.desktop</launchable>
+
+  <url type="homepage">https://emanuel-frs.github.io/KAMI/</url>
+  <url type="bugtracker">https://github.com/emanuel-frs/KAMI/issues</url>
+  <url type="vcs-browser">https://github.com/emanuel-frs/KAMI</url>
+
+  <categories>
+    <category>Office</category>
+    <category>ProjectManagement</category>
+  </categories>
+
+  <keywords>
+    <keyword>organizer</keyword>
+    <keyword>finances</keyword>
+    <keyword>habits</keyword>
+    <keyword>goals</keyword>
+    <keyword>gamification</keyword>
+    <keyword xml:lang="pt-BR">organização</keyword>
+    <keyword xml:lang="pt-BR">finanças</keyword>
+    <keyword xml:lang="pt-BR">hábitos</keyword>
+    <keyword xml:lang="pt-BR">metas</keyword>
+  </keywords>
+
+  <screenshots>
+    <screenshot type="default">
+      <caption>The core: five life attributes with XP and levels, daily missions and achievements.</caption>
+      <image>https://emanuel-frs.github.io/KAMI/loja/capturas/en-US/01-nucleo.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Finances you type in, no bank linking: income, bills, cards and a monthly view.</caption>
+      <image>https://emanuel-frs.github.io/KAMI/loja/capturas/en-US/02-financas.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Study tracks with milestones and an activity heatmap.</caption>
+      <image>https://emanuel-frs.github.io/KAMI/loja/capturas/en-US/03-aprendizado.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>A calendar with bills, installments, goals and your events.</caption>
+      <image>https://emanuel-frs.github.io/KAMI/loja/capturas/en-US/05-calendario.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Notes with a visual editor, tags and the quick-capture inbox.</caption>
+      <image>https://emanuel-frs.github.io/KAMI/loja/capturas/en-US/06-notas.png</image>
+    </screenshot>
+  </screenshots>
+
+  <content_rating type="oars-1.1"/>
+
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">960</display_length>
+  </requires>
+</component>

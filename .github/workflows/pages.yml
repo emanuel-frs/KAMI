@@ -18,6 +18,8 @@ on:
       - "scripts/montar_repositorio.sh"
       - "scripts/conferir_rpm_assinado.sh"
       - "scripts/install.sh"
+      - "scripts/gerar_catalogo_appstream.py"
+      - "packaging/linux/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
