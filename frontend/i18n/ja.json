@@ -2170,6 +2170,8 @@
   "atualizacao.o_kami_baixa_instala_e": "kami がダウンロード、インストールして再起動します",
   "atualizacao.o_kami_troca_o_appimage": "kami が AppImage を置き換えて再起動します",
   "atualizacao.esta_instalacao_e_atualizada_pelo": "このインストールはシステムのパッケージマネージャーで更新されます（dnf、apt、yay…）",
+  "atualizacao.repositorio_como": "このインストールは kami のリポジトリからです。新しいバージョンはシステムの更新と一緒に届きます（更新アプリ、dnf upgrade または apt upgrade）",
+  "atualizacao.sugerir_repositorio": "次からシステム経由で受け取るには、ターミナルで一度だけ実行してください：{comando}",
   "atualizacao.o_windows_pode_mostrar_o": "Windows が「不明な発行元」の警告（SmartScreen）を表示することがありますが、想定どおりです：kami は企業による署名がありません。「詳細情報」›「実行」をクリックしてください。",
   "atualizacao.atualizar_agora": "今すぐ更新",
   "atualizacao.nao_deu_pra_atualizar": "更新できませんでした",
