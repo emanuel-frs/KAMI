@@ -2170,6 +2170,8 @@
   "atualizacao.o_kami_baixa_instala_e": "kami 会下载、安装并重新打开",
   "atualizacao.o_kami_troca_o_appimage": "kami 会替换 AppImage 并重新打开",
   "atualizacao.esta_instalacao_e_atualizada_pelo": "此安装由系统的包管理器更新（dnf、apt、yay…）",
+  "atualizacao.repositorio_como": "此安装来自 kami 软件源：新版本会随系统更新一起到来（更新应用、dnf upgrade 或 apt upgrade）",
+  "atualizacao.sugerir_repositorio": "想以后通过系统接收更新，请在终端运行一次：{comando}",
   "atualizacao.o_windows_pode_mostrar_o": "Windows 可能会显示“未知发布者”警告（SmartScreen）——这是正常的：kami 没有企业签名。点击“更多信息” › “仍要运行”。",
   "atualizacao.atualizar_agora": "立即更新",
   "atualizacao.nao_deu_pra_atualizar": "无法更新",

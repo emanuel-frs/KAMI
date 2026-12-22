@@ -2170,6 +2170,8 @@
   "atualizacao.o_kami_baixa_instala_e": "kami가 다운로드하고 설치한 뒤 다시 여요",
   "atualizacao.o_kami_troca_o_appimage": "kami가 AppImage를 교체하고 다시 여요",
   "atualizacao.esta_instalacao_e_atualizada_pelo": "이 설치는 시스템 패키지 관리자로 업데이트돼요(dnf, apt, yay…)",
+  "atualizacao.repositorio_como": "이 설치는 kami 저장소에서 왔어요. 새 버전은 시스템 업데이트와 함께 와요(업데이트 앱, dnf upgrade 또는 apt upgrade)",
+  "atualizacao.sugerir_repositorio": "다음 버전부터 시스템으로 받으려면 터미널에서 한 번 실행하세요: {comando}",
   "atualizacao.o_windows_pode_mostrar_o": "Windows가 \"알 수 없는 게시자\" 경고(SmartScreen)를 표시할 수 있어요. 정상이에요: kami는 회사 서명이 없어요. \"추가 정보\" › \"실행\"을 클릭하세요.",
   "atualizacao.atualizar_agora": "지금 업데이트",
   "atualizacao.nao_deu_pra_atualizar": "업데이트할 수 없어요",

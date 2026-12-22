@@ -5,7 +5,11 @@ depender de nenhum serviço externo (feriados vêm embutidos na própria
 lib, offline).
 
 País sem calendário na workalendar (Índia, por exemplo) ou ano que o
-calendário dele não cobre: dia útil = segunda a sexta.
+calendário dele não cobre: dia útil = segunda a sexta. FER-01: a lista de
+países "com feriados" só traz quem cobre este ano e o próximo — a China
+(tabela oficial anual, parada em 2023) e a Malásia (sem a data do
+Deepavali depois de 2024) saíram em 2026 por isso, e voltam sozinhas se a
+workalendar for atualizada.
 """
 import datetime
 import functools
@@ -38,9 +42,29 @@ def _calendario(pais: Optional[str]) -> Optional[Calendar]:
     return classe() if classe else None
 
 
-def paises_com_feriados() -> list[str]:
-    """Códigos ISO (2 letras) com calendário nacional na workalendar."""
-    return sorted(c for c in registry.get_calendars() if len(c) == 2)
+def _cobre(pais: str, ano: int) -> bool:
+    cal = _calendario(pais)
+    if cal is None:
+        return False
+    try:
+        cal.holidays(ano)
+    except Exception:  # noqa: BLE001 — a lib levanta erros variados (CalendarError, KeyError)
+        return False
+    return True
+
+
+@functools.lru_cache(maxsize=4)
+def _paises_que_cobrem(ano: int) -> tuple[str, ...]:
+    return tuple(sorted(
+        c for c in registry.get_calendars()
+        if len(c) == 2 and _cobre(c, ano) and _cobre(c, ano + 1)
+    ))
+
+
+def paises_com_feriados(hoje: Optional[datetime.date] = None) -> list[str]:
+    """Códigos ISO (2 letras) com calendário nacional na workalendar que
+    cobre este ano e o próximo (FER-01)."""
+    return list(_paises_que_cobrem((hoje or datetime.date.today()).year))
 
 
 def eh_dia_util(d: datetime.date, pais: Optional[str] = PAIS_PADRAO) -> bool:

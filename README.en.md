@@ -141,11 +141,12 @@ lives are in [docs/INSTALACAO.en.md](./docs/INSTALACAO.en.md).
 | **Other distributions** | `.AppImage` |
 | **macOS** | Not supported yet |
 
-On Linux, one command installs through your distribution's package manager (or the AppImage),
-checking the SHA-256 first:
+On Linux, one command installs Kami. On Fedora, Debian and Ubuntu it adds the Kami repository
+(signed packages) and updates arrive with your system updates; on Arch it uses the `PKGBUILD`, and on
+other distributions the AppImage, checking the SHA-256 first:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/emanuel-frs/KAMI/main/scripts/install.sh | sh
+curl -fsSL https://emanuel-frs.github.io/KAMI/install.sh | sh
 ```
 
 ### ⚠ The Windows installer isn't signed

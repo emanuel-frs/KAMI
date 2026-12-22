@@ -146,11 +146,12 @@ confira o `SHA256SUMS` publicado junto. Detalhes completos, desinstalação e on
 | **Outras distribuições** | `.AppImage` |
 | **macOS** | Não suportado ainda |
 
-No Linux, um comando instala pelo gerenciador da sua distribuição (ou o AppImage), conferindo o
-SHA-256 antes:
+No Linux, um comando instala o Kami. No Fedora, Debian e Ubuntu ele adiciona o repositório do Kami
+(pacotes assinados) e as atualizações chegam junto com as do sistema; no Arch usa o `PKGBUILD`, e nas
+outras distribuições o AppImage, conferindo o SHA-256 antes:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/emanuel-frs/KAMI/main/scripts/install.sh | sh
+curl -fsSL https://emanuel-frs.github.io/KAMI/install.sh | sh
 ```
 
 ### ⚠ O instalador do Windows não é assinado
