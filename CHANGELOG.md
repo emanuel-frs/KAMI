@@ -4,9 +4,22 @@ Todas as mudanças notáveis do Kami são documentadas aqui.
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 versionamento por [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
-## [2.3.0] - em desenvolvimento
+## [2.3.0] - 2026-12-22
 
-_Sprint 13 da evolução — Linux como os apps conhecidos (REPO-01 a REPO-05, FER-01): repositório próprio do dnf e do apt com pacotes assinados, instalação por um comando curto sem passar pelo GitHub, atualizações pelo próprio sistema e o conserto dos feriados de China e Malásia. Esta entrada é reescrita com o conteúdo e a data reais no fim da sprint._
+_No Linux, o Kami passa a ser instalado e atualizado como os apps conhecidos: um comando curto adiciona o repositório do Kami, e as versões novas chegam junto com as atualizações do sistema. Também corrige a lista de países com feriados._
+
+### Novo
+- Linux: repositório próprio do Kami para o `dnf` (Fedora) e o `apt` (Debian e Ubuntu), com os pacotes e os índices assinados com a chave do Kami (fingerprint `AFC8 A8C2 99EC 0378 1514 DF1C BAD3 8D2C 86B7 1B9B`). Com ele, a versão nova chega pelo `sudo dnf upgrade`, pelo `sudo apt upgrade` ou pelo app de atualizações da sua distribuição
+- Linux: instalação por um comando curto, sem passar pelo GitHub: `curl -fsSL https://emanuel-frs.github.io/KAMI/install.sh | sh`. No Fedora, Debian e Ubuntu ele confere a chave, adiciona o repositório e instala; no Arch e nas outras distribuições segue como antes (receita do Arch ou AppImage). Se você já tem o Kami pelo `.rpm` ou `.deb` da Release, rodar o comando passa a sua instalação para o repositório, sem perder nada. `--uninstall` remove também o repositório e a chave
+- Linux: com o repositório adicionado, o Kami aparece na busca do app de programas (GNOME Software, KDE Discover)
+
+### Mudado
+- aviso de versão nova: instalado pelo repositório, o Kami só avisa que a versão nova chega pelas atualizações do sistema (sem o "atualizar agora"). Instalado pelo `.rpm` ou `.deb` da Release, o aviso mostra o comando que adiciona o repositório; nada muda no sistema sem você rodar
+- o `.rpm` sai assinado com GPG (o `rpm -K` mostra `digests signatures OK`)
+
+### Corrigido
+- configurações › aparência › país (feriados): China e Malásia apareciam como países com feriados, mas o calendário deles na biblioteca do Kami só vai até 2023 e 2024; nos anos seguintes o dia útil já era contado de segunda a sexta. Agora a lista só mostra os países cujo calendário cobre este ano e o próximo
+
 
 ## [2.2.0] - 2026-12-15
 
