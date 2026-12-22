@@ -8,10 +8,11 @@ depois que o repositório foi adicionado: o PackageKit (Fedora) lê o tipo
 lê o `dep11/Components-amd64.yml.gz`.
 
 Uso:
-  gerar_catalogo_appstream.py --metainfo M --url URL --versoes 2.3.0,2.2.0 \
+  gerar_catalogo_appstream.py --metainfo M --url URL --versoes 2.3.0=1797964592,2.2.0 \
       --xml catalogo.xml.gz --dep11 Components-amd64.yml.gz
 
 --url é o endereço do site; o ícone fica em <url>/linux/kami-128.png.
+Cada versão pode levar =<timestamp unix> do build, que vira a data dela.
 """
 import argparse
 import gzip
@@ -25,9 +26,15 @@ def _texto(el):
     return (el.text or "").strip()
 
 
+def _lang_dep11(el):
+    """O DEP-11 usa o idioma com sublinhado (pt_BR): com pt-BR, o appstream
+    do Debian/Ubuntu não acha a tradução e mostra sempre o inglês."""
+    return el.get(XML_LANG, "C").replace("-", "_")
+
+
 def _por_idioma(raiz, tag):
-    """{"C": texto, "pt-BR": texto} das tags com e sem xml:lang."""
-    return {el.get(XML_LANG, "C"): _texto(el) for el in raiz.findall(tag)}
+    """{"C": texto, "pt_BR": texto} das tags com e sem xml:lang."""
+    return {_lang_dep11(el): _texto(el) for el in raiz.findall(tag)}
 
 
 def _descricao_por_idioma(raiz):
@@ -36,18 +43,49 @@ def _descricao_por_idioma(raiz):
     por = {}
     for el in desc:
         if el.tag == "p":
-            por.setdefault(el.get(XML_LANG, "C"), []).append(f"<p>{_texto(el)}</p>")
+            por.setdefault(_lang_dep11(el), []).append(f"<p>{_texto(el)}</p>")
         elif el.tag == "ul":
             itens = {}
             for li in el.findall("li"):
-                itens.setdefault(li.get(XML_LANG, "C"), []).append(f"<li>{_texto(li)}</li>")
+                itens.setdefault(_lang_dep11(li), []).append(f"<li>{_texto(li)}</li>")
             for lang, lis in itens.items():
                 por.setdefault(lang, []).append("<ul>" + "".join(lis) + "</ul>")
     return {lang: "".join(partes) for lang, partes in por.items()}
 
 
+def _descricoes_xml(desc):
+    """No catálogo a tradução vai na <description> inteira, uma por idioma:
+    o xml:lang em cada <p>/<li> (válido no metainfo) se perde no cache do
+    sistema e o GNOME Software mostra os dois idiomas misturados."""
+    por = {}
+    for el in desc:
+        if el.tag == "p":
+            p = ET.Element("p")
+            p.text = _texto(el)
+            por.setdefault(el.get(XML_LANG, "C"), []).append(p)
+        elif el.tag == "ul":
+            listas = {}
+            for li in el.findall("li"):
+                novo = ET.Element("li")
+                novo.text = _texto(li)
+                listas.setdefault(li.get(XML_LANG, "C"), ET.Element("ul")).append(novo)
+            for lang, ul in listas.items():
+                por.setdefault(lang, []).append(ul)
+    saida = []
+    for lang, filhos in por.items():
+        d = ET.Element("description", {} if lang == "C" else {XML_LANG: lang})
+        d.extend(filhos)
+        saida.append(d)
+    return saida
+
+
 def catalogo_xml(raiz, icone, versoes):
     comp = ET.fromstring(ET.tostring(raiz))
+    desc = comp.find("description")
+    pos = list(comp).index(desc)
+    comp.remove(desc)
+    for i, d in enumerate(_descricoes_xml(desc)):
+        comp.insert(pos + i, d)
     # catálogo: o pacote que instala, o ícone remoto e as versões do repositório
     pkg = ET.Element("pkgname")
     pkg.text = "kami"
@@ -55,8 +93,8 @@ def catalogo_xml(raiz, icone, versoes):
     icon = ET.SubElement(comp, "icon", {"type": "remote", "width": "128", "height": "128"})
     icon.text = icone
     releases = ET.SubElement(comp, "releases")
-    for v in versoes:
-        ET.SubElement(releases, "release", {"version": v})
+    for v, quando in versoes:
+        ET.SubElement(releases, "release", {"version": v, **({"timestamp": quando} if quando else {})})
     colecao = ET.Element("components", {"version": "1.0", "origin": "kami"})
     colecao.append(comp)
     ET.indent(colecao)
@@ -92,7 +130,8 @@ def catalogo_dep11(raiz, icone, versoes, url):
             cap = {"default": True, **cap}
         capturas.append(cap)
     linhas.append(f"Screenshots: {j(capturas, ensure_ascii=False)}")
-    linhas.append(f"Releases: {j([{'version': v, 'type': 'stable'} for v in versoes])}")
+    releases = [{"version": v, "type": "stable", **({"unix-timestamp": int(q)} if q else {})} for v, q in versoes]
+    linhas.append(f"Releases: {j(releases)}")
     linhas.append(f"ContentRating: {j({raiz.find('content_rating').get('type'): {}})}")
     return ("\n".join(linhas) + "\n").encode("utf-8")
 
@@ -108,7 +147,7 @@ def main():
     raiz = ET.parse(a.metainfo).getroot()
     url = a.url.rstrip("/")
     icone = f"{url}/linux/kami-128.png"
-    versoes = [v for v in a.versoes.split(",") if v]
+    versoes = [tuple((v.split("=", 1) + [""])[:2]) for v in a.versoes.split(",") if v]
     with gzip.open(a.xml, "wb") as f:
         f.write(catalogo_xml(raiz, icone, versoes))
     with gzip.open(a.dep11, "wb") as f:

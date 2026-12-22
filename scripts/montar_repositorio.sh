@@ -110,7 +110,8 @@ rm -rf "$saida"
 mkdir -p "$saida/rpm/pacotes" "$saida/deb/pool/main"
 
 # --- REPO-05: catálogo AppStream e ícone -----------------------------------
-versoes="$(for r in "$baixados"/*.rpm; do rpm -qp --qf '%{VERSION}\n' "$r" 2>/dev/null; done | sort -rVu | paste -sd, -)"
+# versão=data do build (o catálogo pede a data de cada versão)
+versoes="$(for r in "$baixados"/*.rpm; do rpm -qp --qf '%{VERSION}=%{BUILDTIME}\n' "$r" 2>/dev/null; done | sort -t= -k1,1rV -u | paste -sd, -)"
 python3 "$raiz/scripts/gerar_catalogo_appstream.py" \
   --metainfo "$raiz/packaging/linux/io.github.emanuel_frs.KAMI.metainfo.xml" \
   --url "$URL" --versoes "$versoes" \
