@@ -50,7 +50,13 @@ jobs:
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          KAMI_REPO_GPG_PRIVATE_KEY: ${{ secrets.KAMI_REPO_GPG_PRIVATE_KEY }}
+          KAMI_REPO_GPG_PASSPHRASE: ${{ secrets.KAMI_REPO_GPG_PASSPHRASE }}
         run: |
+          if [[ -z "$KAMI_REPO_GPG_PRIVATE_KEY" || -z "$KAMI_REPO_GPG_PASSPHRASE" ]]; then
+            echo "Faltam os secrets KAMI_REPO_GPG_PRIVATE_KEY / _PASSPHRASE (chave do repositório Linux, REPO-01)." >&2
+            exit 1
+          fi
           if [[ -z "$TAURI_SIGNING_PRIVATE_KEY" || -z "$TAURI_SIGNING_PRIVATE_KEY_PASSWORD" ]]; then
             echo "Faltam os secrets TAURI_SIGNING_PRIVATE_KEY / _PASSWORD (chave do updater, DIST-01)." >&2
             exit 1
@@ -115,16 +121,22 @@ jobs:
           # DIST-01: assina o AppImage pro updater (gera o .AppImage.sig)
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          # REPO-01: chave GPG do repositório Linux (M6)
+          KAMI_REPO_GPG_PRIVATE_KEY: ${{ secrets.KAMI_REPO_GPG_PRIVATE_KEY }}
+          KAMI_REPO_GPG_PASSPHRASE: ${{ secrets.KAMI_REPO_GPG_PASSPHRASE }}
         run: |
           python -m venv ../backend/.venv
           source ../backend/.venv/bin/activate
           python -m pip install -r ../backend/requirements.txt pyinstaller
           bash ../scripts/build_sidecar.sh
           cargo tauri build
-          # o .rpm também se atualiza pelo app (plugin do updater + pkexec):
-          # precisa do .sig como o AppImage. Assina se o build não gerou.
+          # REPO-01: o .rpm sai assinado com GPG (rpm 6 e o dnf conferem).
+          # Assinar muda os bytes, então a assinatura do updater (o .rpm.sig,
+          # que o app usa pra se atualizar pelo pkexec) é refeita DEPOIS.
           for rpm in target/release/bundle/rpm/*.rpm; do
-            [ -f "$rpm.sig" ] || cargo tauri signer sign "$rpm"
+            bash ../scripts/assinar_rpm.sh "$rpm"
+            rm -f "$rpm.sig"
+            cargo tauri signer sign "$rpm"
           done
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -265,6 +277,8 @@ jobs:
           deb="$(find linux-installers -type f -name '*.deb' -print -quit)"
           rpm="$(find linux-installers -type f -name '*.rpm' -print -quit)"
           test -s "${rpm}.sig" || { echo "Falta a assinatura do .rpm (${rpm}.sig)." >&2; exit 1; }
+          # REPO-01: só publica .rpm assinado pela chave de docs/linux/kami.asc
+          bash scripts/conferir_rpm_assinado.sh "$rpm"
           appimage="$(find linux-installers -type f -name '*.AppImage' -print -quit)"
           installer="$(find windows-installer -type f -name '*-setup.exe' -print -quit)"
           test -n "$deb" && test -n "$rpm" && test -n "$appimage" && test -n "$installer"

@@ -175,6 +175,28 @@ jobs:
           bash scripts/ci/smoke_backend.sh "$binary" "$(mktemp -d)" "$expected_version"
           bash scripts/ci/smoke_backend.sh "$binary" "$(mktemp -d)" "$expected_version" --sem-stdio
 
+      # REPO-01: assina uma CÓPIA do .rpm com a chave do repositório Linux,
+      # pra saber antes da tag que os segredos (chave + senha) e o script
+      # funcionam. O pacote dos testes de instalação continua o original.
+      # PR do Dependabot não recebe segredos: aí só avisa.
+      - name: Sign a copy of the .rpm with the repository key
+        shell: bash
+        env:
+          KAMI_REPO_GPG_PRIVATE_KEY: ${{ secrets.KAMI_REPO_GPG_PRIVATE_KEY }}
+          KAMI_REPO_GPG_PASSPHRASE: ${{ secrets.KAMI_REPO_GPG_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$KAMI_REPO_GPG_PRIVATE_KEY" ]]; then
+            echo "::notice::Sem os segredos KAMI_REPO_GPG_* (PR de fora ou do Dependabot): assinatura do .rpm não testada."
+            exit 0
+          fi
+          rpm="$(find src-tauri/target/release/bundle/rpm -type f -name '*.rpm' -print -quit)"
+          copia="$RUNNER_TEMP/assinado.rpm"
+          cp "$rpm" "$copia"
+          bash scripts/assinar_rpm.sh "$copia"
+          # e a chave do segredo é a mesma que o repositório publica
+          bash scripts/conferir_rpm_assinado.sh "$copia"
+
       - name: Prepare installation-test assets
         shell: bash
         run: |

@@ -350,6 +350,14 @@ os pacotes do Kami não têm (até a 2.0.0 a atualização falhava ali). O
 pela assinatura das atualizações, e o rpm continua conferindo a
 integridade do pacote.
 
+**Pacotes Linux assinados** (REPO-01, desde a 2.3.0): o `.rpm` sai
+assinado com a chave GPG do repositório Linux do Kami (fingerprint
+`AFC8 A8C2 99EC 0378 1514 DF1C BAD3 8D2C 86B7 1B9B`, pública em
+[docs/linux/kami.asc](./docs/linux/kami.asc)). Para conferir à mão:
+`sudo rpm --import kami.asc && rpm -K kami-<versão>-linux-x86_64.rpm`
+deve mostrar `digests signatures OK`. A privada fica fora do repositório
+e a release se recusa a publicar um `.rpm` que não confira com essa chave.
+
 Assinatura, no futuro: a opção gratuita da
 [SignPath Foundation](https://signpath.org/) exige uma licença open
 source aprovada pela OSI, e o Kami hoje é código visível, não open source.
