@@ -31,6 +31,9 @@ command -v rpmsign >/dev/null || fail "rpmsign não encontrado (pacote rpm)"
 command -v gpg >/dev/null || fail "gpg não encontrado"
 for arquivo in "$@"; do
   [ -f "$arquivo" ] || fail "não existe: $arquivo"
+  # o rpmsign grava a assinatura em <arquivo>.sig e falha com "File exists"
+  # se já houver um (o .rpm.sig do updater, que assinar invalida mesmo)
+  [ ! -e "$arquivo.sig" ] || fail "apague $arquivo.sig antes: o rpmsign usa esse nome (e assinar invalida a assinatura do updater, que se refaz depois)"
 done
 
 tmp="$(mktemp -d)"
