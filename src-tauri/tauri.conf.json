@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Kami",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "identifier": "com.kami.app",
   "build": {
     "frontendDist": "../frontend"
@@ -64,7 +64,8 @@
     "linux": {
       "deb": {
         "files": {
-          "/usr/share/doc/kami/copyright": "../LICENSE"
+          "/usr/share/doc/kami/copyright": "../LICENSE",
+          "/usr/share/metainfo/io.github.emanuel_frs.KAMI.metainfo.xml": "../packaging/linux/io.github.emanuel_frs.KAMI.metainfo.xml"
         },
         "recommends": [
           "fonts-noto-cjk",
@@ -73,7 +74,8 @@
       },
       "rpm": {
         "files": {
-          "/usr/share/licenses/kami/LICENSE": "../LICENSE"
+          "/usr/share/licenses/kami/LICENSE": "../LICENSE",
+          "/usr/share/metainfo/io.github.emanuel_frs.KAMI.metainfo.xml": "../packaging/linux/io.github.emanuel_frs.KAMI.metainfo.xml"
         },
         "recommends": [
           "google-noto-sans-cjk-fonts",

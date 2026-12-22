@@ -76,3 +76,16 @@ test("P-196: falha do .rpm vira frase traduzida, com o jeito de instalar à mão
   // os outros erros (Windows, AppImage, download) já vêm como frase
   assert.equal(mensagemDeFalha(new Error("não deu pra baixar a versão 2.0.1: x"), "2.0.1"), "não deu pra baixar a versão 2.0.1: x");
 });
+
+test("REPO-04: pelo repositório só avisa; .rpm/.deb de fora sugerem o comando curto", async () => {
+  const { comoAtualiza, COMANDO_REPOSITORIO } = await import("../../frontend/js/components/atualizacao.js");
+  assert.equal(COMANDO_REPOSITORIO, "curl -fsSL https://emanuel-frs.github.io/KAMI/install.sh | sh");
+  const repo = comoAtualiza({ instalavel: false, pacote: "repositorio", sugerir_repositorio: false });
+  assert.ok(repo.length > 0);
+  assert.ok(!repo.includes(COMANDO_REPOSITORIO), "quem já está no repositório não recebe o comando");
+  assert.ok(comoAtualiza({ instalavel: true, pacote: "rpm", sugerir_repositorio: true }).includes(COMANDO_REPOSITORIO));
+  assert.ok(comoAtualiza({ instalavel: false, pacote: "deb", sugerir_repositorio: true }).includes(COMANDO_REPOSITORIO));
+  // AUR/outros e Windows: sem o comando
+  assert.ok(!comoAtualiza({ instalavel: false, pacote: "outro", sugerir_repositorio: false }).includes(COMANDO_REPOSITORIO));
+  assert.ok(!comoAtualiza({ instalavel: true, pacote: "windows", sugerir_repositorio: false }).includes(COMANDO_REPOSITORIO));
+});

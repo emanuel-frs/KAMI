@@ -2195,6 +2195,8 @@
   "atualizacao.o_kami_baixa_instala_e": "kami télécharge, installe et rouvre",
   "atualizacao.o_kami_troca_o_appimage": "kami remplace l'AppImage et rouvre",
   "atualizacao.esta_instalacao_e_atualizada_pelo": "cette installation est mise à jour par le gestionnaire de paquets du système (dnf, apt, yay…)",
+  "atualizacao.repositorio_como": "cette installation vient du dépôt de kami : la nouvelle version arrive avec les mises à jour du système (app de mises à jour, dnf upgrade ou apt upgrade)",
+  "atualizacao.sugerir_repositorio": "pour recevoir les prochaines par le système, lance une fois dans un terminal : {comando}",
   "atualizacao.o_windows_pode_mostrar_o": "Windows peut afficher l'avertissement « éditeur inconnu » (SmartScreen) — c'est normal : kami n'est pas signé par une entreprise. clique sur « informations complémentaires » › « exécuter quand même ».",
   "atualizacao.atualizar_agora": "mettre à jour maintenant",
   "atualizacao.nao_deu_pra_atualizar": "impossible de mettre à jour",

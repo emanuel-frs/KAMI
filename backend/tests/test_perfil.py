@@ -301,6 +301,19 @@ def test_paises_com_feriados(client):
     assert "IN" not in paises  # sem calendário: dia útil só de segunda a sexta
 
 
+def test_pais_cujo_calendario_nao_cobre_o_ano_nao_aparece():
+    """FER-01: China e Malásia têm calendário, mas a workalendar parou em
+    2023/2024 — listar como "com feriados" seria mentira (cairia em seg–sex)."""
+    import datetime
+    from app.business_days import paises_com_feriados
+
+    em_2022 = paises_com_feriados(datetime.date(2022, 6, 1))
+    assert {"CN", "MY"} <= set(em_2022)  # cobriam 2022 e 2023
+    em_2026 = paises_com_feriados(datetime.date(2026, 6, 1))
+    assert "CN" not in em_2026 and "MY" not in em_2026
+    assert {"BR", "US", "DE", "JP"} <= set(em_2026)
+
+
 def test_ordem_das_abas_da_organizacao(client):
     """A ordem das abas da organização é da pessoa; a que falta vai pro fim."""
     assert client.get("/api/perfil").json()["org_abas"] is None

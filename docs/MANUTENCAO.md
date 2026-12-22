@@ -155,6 +155,42 @@ GitHub manda e-mail. Depois de 60 dias sem atividade no repositório o
 GitHub desliga o agendamento (avisa antes); reative em Actions › Smoke
 test › Enable workflow.
 
+## A chave GPG do repositório Linux (REPO-01)
+
+Desde a 2.3.0 o `.rpm` sai assinado com GPG (e, com o REPO-02, também o
+índice do repositório do dnf e do apt). É uma chave diferente da do
+updater: o updater confere o arquivo baixado pelo app; a GPG é a que o
+`rpm`, o `dnf` e o `apt` de quem instala conferem.
+
+- **Pública:** `docs/linux/kami.asc` (vai pro site; quem adiciona o
+  repositório importa ela). Fingerprint
+  `AFC8 A8C2 99EC 0378 1514 DF1C BAD3 8D2C 86B7 1B9B`, RSA 4096, só
+  assina, **sem validade** (P-212). O mesmo fingerprint está fixo em
+  `scripts/assinar_rpm.sh`: se o segredo tiver outra chave, a release para.
+- **No GitHub:** secrets `KAMI_REPO_GPG_PRIVATE_KEY` (a privada em ASCII)
+  e `KAMI_REPO_GPG_PASSPHRASE`. O `release.yml` para logo no começo se
+  faltar um deles; o Smoke test assina uma cópia do `.rpm` em todo PR e
+  confere com a pública, então senha ou chave errada aparecem antes da tag.
+- **Fora do GitHub:** a pasta `~/.kami-repo-gpg` no computador do Emanuel
+  (com o certificado de revogação em `openpgp-revocs.d/`) e uma cópia
+  cifrada (`kami-repo-backup.tar.gz.gpg`, AES-256 com senha própria) no
+  Google Drive. As duas senhas ficam só no gerenciador de senhas. Gerada
+  em 2026-12-22 (M6).
+
+`scripts/assinar_rpm.sh` assina e confere num banco rpm descartável;
+`scripts/conferir_rpm_assinado.sh` confere um `.rpm` contra
+`docs/linux/kami.asc`. Assinar muda os bytes do `.rpm`, então a
+assinatura do updater (`.rpm.sig`) é feita depois, no mesmo passo do
+`release.yml`.
+
+**Se a privada vazar:** importe o certificado de revogação
+(`gpg --import openpgp-revocs.d/<fingerprint>.rev`), publique a pública
+revogada no lugar de `docs/linux/kami.asc`, gere uma chave nova, troque
+os secrets e o fingerprint do script, e avise nas notas da release: quem
+usa o repositório precisa importar a chave nova uma vez.
+
+**Se a privada se perder** (sem vazar): mesma troca, sem revogar.
+
 ## Kami Desktop na Microsoft Store (M4)
 
 A Store tem o Kami com o nome **Kami Desktop** (conta individual,

@@ -20,7 +20,11 @@
 //! Dá pra instalar daqui no Windows (NSIS), no AppImage e no `.rpm` (o
 //! latest.json tem a entrada `linux-x86_64-rpm`). `.deb` e AUR: o
 //! gerenciador de pacotes é quem atualiza — a tela só avisa e aponta pra
-//! página da versão.
+//! página da versão. REPO-04 (P-210): instalado pelo repositório do Kami
+//! (o install.sh grava o .repo/.sources), também só avisa — a versão nova
+//! chega pelo dnf/apt junto com o resto do sistema. `.rpm`/`.deb` instalados
+//! do jeito antigo recebem a sugestão do comando que adiciona o
+//! repositório (P-211); nada muda sozinho no sistema.
 //!
 //! `KAMI_ATUALIZACAO_URL` troca o endereço do latest.json (testes do
 //! DIST-01, com um servidor local). Não abre brecha: a assinatura continua
@@ -54,27 +58,66 @@ pub struct Disponivel {
     notas: Option<String>,
     /// AAAA-MM-DD, quando o latest.json traz
     data: Option<String>,
-    /// false: .deb/AUR — só o aviso
+    /// false: .deb/AUR/repositório — só o aviso
     instalavel: bool,
-    /// "windows" | "appimage" | "rpm" | "outro" — o texto da tela muda
+    /// "windows" | "appimage" | "rpm" | "deb" | "repositorio" | "outro" —
+    /// o texto da tela muda
     pacote: &'static str,
+    /// REPO-04 (P-211): .rpm/.deb fora do repositório — a tela sugere o
+    /// comando que adiciona o repositório
+    sugerir_repositorio: bool,
 }
 
-fn pacote() -> &'static str {
-    if cfg!(target_os = "windows") {
+/// REPO-03/04: os arquivos que o install.sh grava ao adicionar o repositório
+const REPO_DNF: &str = "/etc/yum.repos.d/kami.repo";
+const REPO_APT: &str = "/etc/apt/sources.list.d/kami.sources";
+/// o .deb instalado pelo dpkg (o kami-bin do AUR usa o mesmo binário do
+/// .deb, mas não passa pelo dpkg)
+const DPKG_KAMI: &str = "/var/lib/dpkg/info/kami.list";
+
+fn classificar(
+    windows: bool,
+    appimage: bool,
+    bundle: Option<BundleType>,
+    existe: &dyn Fn(&str) -> bool,
+) -> &'static str {
+    if windows {
         "windows"
-    } else if std::env::var_os("APPIMAGE").is_some() {
-        // o AppImage em execução sempre tem $APPIMAGE (o runtime define)
+    } else if appimage {
         "appimage"
-    } else if bundle_type() == Some(BundleType::Rpm) {
-        "rpm"
+    } else if bundle == Some(BundleType::Rpm) {
+        if existe(REPO_DNF) {
+            "repositorio"
+        } else {
+            "rpm"
+        }
+    } else if bundle == Some(BundleType::Deb) && existe(DPKG_KAMI) {
+        if existe(REPO_APT) {
+            "repositorio"
+        } else {
+            "deb"
+        }
     } else {
         "outro"
     }
 }
 
-fn pode_instalar_daqui() -> bool {
-    pacote() != "outro"
+fn pacote() -> &'static str {
+    classificar(
+        cfg!(target_os = "windows"),
+        // o AppImage em execução sempre tem $APPIMAGE (o runtime define)
+        std::env::var_os("APPIMAGE").is_some(),
+        bundle_type(),
+        &|caminho| std::path::Path::new(caminho).exists(),
+    )
+}
+
+fn pode_instalar(pacote: &str) -> bool {
+    matches!(pacote, "windows" | "appimage" | "rpm")
+}
+
+fn sugere_repositorio(pacote: &str) -> bool {
+    matches!(pacote, "rpm" | "deb")
 }
 
 /// LOJA-02: o Kami Desktop (pacote da Microsoft Store) é atualizado pela
@@ -125,6 +168,7 @@ pub async fn atualizacao_procurar(app: AppHandle) -> Result<Option<Disponivel>, 
             }
             e => format!("não deu pra procurar atualizações: {}", e),
         })?;
+    let tipo = pacote();
     let resposta = update.as_ref().map(|u| Disponivel {
         versao: u.version.clone(),
         atual: u.current_version.clone(),
@@ -133,8 +177,9 @@ pub async fn atualizacao_procurar(app: AppHandle) -> Result<Option<Disponivel>, 
             let d = d.date();
             format!("{:04}-{:02}-{:02}", d.year(), u8::from(d.month()), d.day())
         }),
-        instalavel: pode_instalar_daqui(),
-        pacote: pacote(),
+        instalavel: pode_instalar(tipo),
+        pacote: tipo,
+        sugerir_repositorio: sugere_repositorio(tipo),
     });
     *app.state::<Pendente>().0.lock().unwrap() = update;
     Ok(resposta)
@@ -149,7 +194,7 @@ struct Progresso {
 #[tauri::command]
 pub async fn atualizacao_instalar(app: AppHandle) -> Result<(), String> {
     recusar_na_loja(crate::pacote::no_pacote())?;
-    if !pode_instalar_daqui() {
+    if !pode_instalar(pacote()) {
         return Err("esta instalação é atualizada pelo gerenciador de pacotes do sistema".into());
     }
     let update = app
@@ -331,5 +376,62 @@ mod testes_loja {
     fn no_pacote_da_store_procurar_e_instalar_recusam() {
         assert_eq!(recusar_na_loja(true), Err(SO_PELA_LOJA.to_string()));
         assert_eq!(recusar_na_loja(false), Ok(()));
+    }
+}
+
+#[cfg(test)]
+mod testes_repositorio {
+    use super::*;
+
+    fn com(arquivos: &'static [&'static str]) -> impl Fn(&str) -> bool {
+        move |c| arquivos.contains(&c)
+    }
+
+    #[test]
+    fn rpm_pelo_repositorio_so_avisa() {
+        let tipo = classificar(false, false, Some(BundleType::Rpm), &com(&[REPO_DNF]));
+        assert_eq!(tipo, "repositorio");
+        assert!(!pode_instalar(tipo));
+        assert!(!sugere_repositorio(tipo));
+    }
+
+    #[test]
+    fn rpm_da_release_instala_e_sugere_o_repositorio() {
+        let tipo = classificar(false, false, Some(BundleType::Rpm), &com(&[]));
+        assert_eq!(tipo, "rpm");
+        assert!(pode_instalar(tipo));
+        assert!(sugere_repositorio(tipo));
+    }
+
+    #[test]
+    fn deb_pelo_repositorio_e_fora_dele() {
+        let repo = classificar(
+            false,
+            false,
+            Some(BundleType::Deb),
+            &com(&[DPKG_KAMI, REPO_APT]),
+        );
+        assert_eq!(repo, "repositorio");
+        let solto = classificar(false, false, Some(BundleType::Deb), &com(&[DPKG_KAMI]));
+        assert_eq!(solto, "deb");
+        assert!(!pode_instalar(solto));
+        assert!(sugere_repositorio(solto));
+    }
+
+    #[test]
+    fn aur_usa_o_binario_do_deb_mas_nao_o_dpkg() {
+        // o kami-bin não passa pelo dpkg: nem repositório nem sugestão
+        let tipo = classificar(false, false, Some(BundleType::Deb), &com(&[REPO_APT]));
+        assert_eq!(tipo, "outro");
+        assert!(!sugere_repositorio(tipo));
+    }
+
+    #[test]
+    fn windows_e_appimage_nao_mudam() {
+        assert_eq!(classificar(true, false, None, &com(&[REPO_DNF])), "windows");
+        assert_eq!(
+            classificar(false, true, Some(BundleType::Rpm), &com(&[REPO_DNF])),
+            "appimage"
+        );
     }
 }

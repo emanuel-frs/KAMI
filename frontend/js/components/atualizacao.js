@@ -27,6 +27,10 @@ import { daLoja } from "./canal.js";
  *     instalar, mensagemDeFalha diz o porquê e como instalar à mão.
  *     `.deb`/AUR: só o aviso e a página da versão — o gerenciador de
  *     pacotes do sistema é quem atualiza.
+ *   - REPO-04: instalado pelo repositório do Kami (pacote "repositorio"),
+ *     também só o aviso — a versão nova chega pelo dnf/apt. `.rpm`/`.deb`
+ *     de fora do repositório (`sugerir_repositorio`): o texto mostra o
+ *     comando que adiciona o repositório (P-211).
  *
  * Fora do app instalado (navegador de dev) nada disso existe. No Kami
  * Desktop da Microsoft Store (LOJA-02) também não: quem atualiza é a Store.
@@ -35,6 +39,8 @@ import { daLoja } from "./canal.js";
 const PRIMEIRA = 60 * 1000;
 const INTERVALO = 24 * 60 * 60 * 1000;
 const RELEASES = "https://github.com/emanuel-frs/KAMI/releases";
+/** REPO-03: o comando curto da página de download (adiciona o repositório). */
+export const COMANDO_REPOSITORIO = "curl -fsSL https://emanuel-frs.github.io/KAMI/install.sh | sh";
 const NO_WINDOWS = /windows/i.test(navigator.userAgent);
 
 let disponivel = null; // { versao, atual, notas, data, instalavel, pacote }
@@ -126,9 +132,13 @@ export function verNovidades(versao = disponivel?.versao) {
 /** Texto curto de como essa instalação é atualizada (sino e sobre). */
 export function comoAtualiza(d = disponivel) {
   if (!d) return "";
-  if (d.instalavel && d.pacote === "rpm") return t("atualizacao.rpm_como");
+  // REPO-04 (P-211): .rpm/.deb fora do repositório — sugere o comando que o
+  // adiciona; nada muda sozinho no sistema
+  const sugestao = d.sugerir_repositorio ? ` ${t("atualizacao.sugerir_repositorio", { comando: COMANDO_REPOSITORIO })}` : "";
+  if (d.pacote === "repositorio") return t("atualizacao.repositorio_como");
+  if (d.instalavel && d.pacote === "rpm") return t("atualizacao.rpm_como") + sugestao;
   if (d.instalavel) return NO_WINDOWS ? t("atualizacao.o_kami_baixa_instala_e") : t("atualizacao.o_kami_troca_o_appimage");
-  return t("atualizacao.esta_instalacao_e_atualizada_pelo");
+  return t("atualizacao.esta_instalacao_e_atualizada_pelo") + sugestao;
 }
 
 // ── instalar ───────────────────────────────────────────────────────────

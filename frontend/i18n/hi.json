@@ -2195,6 +2195,8 @@
   "atualizacao.o_kami_baixa_instala_e": "kami डाउनलोड करता है, इंस्टॉल करता है और फिर खुलता है",
   "atualizacao.o_kami_troca_o_appimage": "kami AppImage बदलता है और फिर खुलता है",
   "atualizacao.esta_instalacao_e_atualizada_pelo": "यह इंस्टॉलेशन सिस्टम के पैकेज मैनेजर से अपडेट होता है (dnf, apt, yay…)",
+  "atualizacao.repositorio_como": "यह इंस्टॉलेशन kami की रिपॉज़िटरी से है: नया संस्करण सिस्टम अपडेट के साथ आता है (अपडेट ऐप, dnf upgrade या apt upgrade)",
+  "atualizacao.sugerir_repositorio": "अगले संस्करण सिस्टम से पाने के लिए, टर्मिनल में एक बार चलाएँ: {comando}",
   "atualizacao.o_windows_pode_mostrar_o": "Windows \"अज्ञात प्रकाशक\" चेतावनी (SmartScreen) दिखा सकता है — यह अपेक्षित है: kami किसी कंपनी द्वारा साइन नहीं है। \"अधिक जानकारी\" › \"फिर भी चलाएँ\" पर क्लिक करें।",
   "atualizacao.atualizar_agora": "अभी अपडेट करें",
   "atualizacao.nao_deu_pra_atualizar": "अपडेट नहीं हो सका",
