@@ -183,7 +183,7 @@ da Store exige Entra ID), então cada versão vai à mão:
    `docs/privacidade.html` (data no topo) e, se for o caso, o
    questionário de classificação etária.
 
-O Store ID (`9N…`, em Product identity) fica em `docs/loja/loja.json`.
+O Store ID (`9…`, 12 letras e números, em Product identity) fica em `docs/loja/loja.json`.
 Com ele preenchido, a página de download e a página de cada Release
 mostram o botão da Store ao lado do `.exe`. Vazio, nada aparece.
 

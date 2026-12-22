@@ -35,7 +35,7 @@ def store_id(caminho: Path = LOJA) -> str:
     if not caminho.exists():
         return ""
     valor = str(json.loads(caminho.read_text(encoding="utf-8")).get("store_id") or "").strip()
-    # o ID da Store tem 12 letras e números (9N…); qualquer outra coisa é erro
+    # o ID da Store tem 12 letras e números (9…); qualquer outra coisa é erro
     if valor and not re.fullmatch(r"[0-9A-Z]{12}", valor):
         raise ValueError(f"store_id inválido em {caminho}: {valor!r}")
     return valor
