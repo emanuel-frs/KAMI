@@ -14,6 +14,11 @@ problemas conhecidos está no [README](../README.md#limites-conhecidos).
 - **Linux por um comando:** `scripts/install.sh` detecta a distribuição,
   confere o SHA-256 e instala o `.deb`, o `.rpm`, o pacote do Arch ou o
   AppImage (ver [INSTALACAO.md](./INSTALACAO.md)).
+- **Repositório próprio do dnf e do apt (2.3.0):** o comando curto
+  `curl -fsSL https://emanuel-frs.github.io/KAMI/install.sh | sh` adiciona
+  o repositório do Kami no Fedora, Debian e Ubuntu (pacotes e índices
+  assinados com a chave GPG do Kami) e as atualizações chegam junto com as
+  do sistema.
 - **PKGBUILD pronto pro AUR:** a receita publicada na Release tem versão e
   SHA-256 do `.deb` fixos (`scripts/gerar_pkgbuild.sh`).
 

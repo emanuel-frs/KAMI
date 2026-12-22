@@ -36,15 +36,39 @@ instalação verificada para eles.
 Para instalar com um comando só:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/emanuel-frs/KAMI/main/scripts/install.sh | sh
+curl -fsSL https://emanuel-frs.github.io/KAMI/install.sh | sh
 ```
 
-A `main` só recebe o código das versões publicadas, então esse é sempre o
-script da última versão. Prefere ler o script antes de rodar? Baixe, leia
-e depois execute — ou use um clone do repositório:
+É sempre o script da última versão publicada. No **Fedora, Debian e
+Ubuntu** ele adiciona o repositório do Kami e instala pelo `dnf`/`apt`:
+grava `/etc/yum.repos.d/kami.repo` (Fedora) ou
+`/etc/apt/sources.list.d/kami.sources` + `/etc/apt/keyrings/kami.asc`
+(Debian/Ubuntu), depois de conferir que a chave baixada tem o fingerprint
+do Kami (`AFC8 A8C2 99EC 0378 1514 DF1C BAD3 8D2C 86B7 1B9B`). A partir
+daí o Kami se atualiza junto com o resto do sistema (`sudo dnf upgrade`,
+`sudo apt upgrade` ou o app de atualizações da sua distribuição), e o
+`dnf`/`apt` conferem a assinatura de cada pacote. Quem já tinha o Kami
+instalado pelo `.rpm`/`.deb` da Release passa para o do repositório sem
+perder nada. Se o repositório não responder, o script instala pela
+Release, como antes. Com `--version` ou `--sem-repositorio`, ele não
+adiciona o repositório.
+
+Prefere configurar o repositório à mão? Fedora:
+`sudo curl -fsSL https://emanuel-frs.github.io/KAMI/linux/kami.repo -o /etc/yum.repos.d/kami.repo && sudo dnf install kami`.
+Debian/Ubuntu:
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/emanuel-frs/KAMI/main/scripts/install.sh
+sudo install -d -m 755 /etc/apt/keyrings
+sudo curl -fsSL https://emanuel-frs.github.io/KAMI/linux/kami.asc -o /etc/apt/keyrings/kami.asc
+sudo curl -fsSL https://emanuel-frs.github.io/KAMI/linux/kami.sources -o /etc/apt/sources.list.d/kami.sources
+sudo apt update && sudo apt install kami
+```
+
+Prefere ler o script antes de rodar? Baixe, leia e depois execute — ou
+use um clone do repositório:
+
+```sh
+curl -fsSLO https://emanuel-frs.github.io/KAMI/install.sh
 less install.sh
 sh install.sh --dry-run
 sh install.sh
@@ -66,6 +90,7 @@ ex.: `curl -fsSL …/install.sh | sh -s -- --uninstall`):
 
 ```sh
 sh scripts/install.sh --version 1.8.1
+sh scripts/install.sh --sem-repositorio
 sh scripts/install.sh --uninstall
 sh scripts/install.sh --uninstall --apagar-dados
 sh scripts/install.sh --help

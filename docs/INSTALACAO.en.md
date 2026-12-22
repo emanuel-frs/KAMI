@@ -35,15 +35,39 @@ exist, but doesn't offer verified install commands for them.
 To install with a single command:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/emanuel-frs/KAMI/main/scripts/install.sh | sh
+curl -fsSL https://emanuel-frs.github.io/KAMI/install.sh | sh
 ```
 
-`main` only receives the code of published versions, so this is always
-the script of the latest version. Rather read the script before running
-it? Download it, read it, then run it — or use a clone of the repository:
+It's always the script of the latest published version. On **Fedora,
+Debian and Ubuntu** it adds the Kami repository and installs through
+`dnf`/`apt`: it writes `/etc/yum.repos.d/kami.repo` (Fedora) or
+`/etc/apt/sources.list.d/kami.sources` + `/etc/apt/keyrings/kami.asc`
+(Debian/Ubuntu), after checking that the downloaded key has Kami's
+fingerprint (`AFC8 A8C2 99EC 0378 1514 DF1C BAD3 8D2C 86B7 1B9B`). From
+then on Kami updates along with the rest of your system (`sudo dnf
+upgrade`, `sudo apt upgrade` or your distribution's update app), and
+`dnf`/`apt` check the signature of every package. If you already had Kami
+from the Release `.rpm`/`.deb`, it switches to the repository one without
+losing anything. If the repository doesn't respond, the script installs
+from the Release, as before. With `--version` or `--sem-repositorio` it
+doesn't add the repository.
+
+Rather set up the repository by hand? Fedora:
+`sudo curl -fsSL https://emanuel-frs.github.io/KAMI/linux/kami.repo -o /etc/yum.repos.d/kami.repo && sudo dnf install kami`.
+Debian/Ubuntu:
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/emanuel-frs/KAMI/main/scripts/install.sh
+sudo install -d -m 755 /etc/apt/keyrings
+sudo curl -fsSL https://emanuel-frs.github.io/KAMI/linux/kami.asc -o /etc/apt/keyrings/kami.asc
+sudo curl -fsSL https://emanuel-frs.github.io/KAMI/linux/kami.sources -o /etc/apt/sources.list.d/kami.sources
+sudo apt update && sudo apt install kami
+```
+
+Rather read the script before running it? Download it, read it, then run
+it — or use a clone of the repository:
+
+```sh
+curl -fsSLO https://emanuel-frs.github.io/KAMI/install.sh
 less install.sh
 sh install.sh --dry-run
 sh install.sh
@@ -65,6 +89,7 @@ Available options (with `curl … | sh`, pass them after `sh -s --`, e.g.
 
 ```sh
 sh scripts/install.sh --version 1.8.1
+sh scripts/install.sh --sem-repositorio
 sh scripts/install.sh --uninstall
 sh scripts/install.sh --uninstall --apagar-dados
 sh scripts/install.sh --help

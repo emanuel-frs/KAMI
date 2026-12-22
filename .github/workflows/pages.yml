@@ -17,6 +17,7 @@ on:
       - "docs/**"
       - "scripts/montar_repositorio.sh"
       - "scripts/conferir_rpm_assinado.sh"
+      - "scripts/install.sh"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -58,6 +59,8 @@ jobs:
           if [ -d "$out" ]; then
             sudo cp -r "$out/." _site/linux/
           fi
+          # REPO-03: o comando curto (curl -fsSL <site>/install.sh | sh)
+          sudo cp scripts/install.sh _site/install.sh
           sudo find _site/linux -type f | sort
 
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

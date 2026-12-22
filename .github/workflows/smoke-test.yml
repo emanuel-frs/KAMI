@@ -202,7 +202,11 @@ jobs:
           mkdir -p "$pacotes"
           mv "$copia" "$pacotes/"
           cp "$(find src-tauri/target/release/bundle/deb -type f -name '*.deb' -print -quit)" "$pacotes/"
-          bash scripts/montar_repositorio.sh --saida "$RUNNER_TEMP/repo-linux" --pacotes "$pacotes"
+          # REPO-03: vai junto pros testes de instalação, que servem este
+          # "site" num servidor local e instalam pelo install.sh
+          site="$RUNNER_TEMP/kami-install-test/site/linux"
+          bash scripts/montar_repositorio.sh --saida "$site" --url http://127.0.0.1:8000 --pacotes "$pacotes"
+          cp docs/linux/kami.asc "$site/kami.asc"
 
       - name: Prepare installation-test assets
         shell: bash
@@ -329,6 +333,9 @@ jobs:
           - distro: debian-12
             image: debian:12
             package: deb
+          - distro: ubuntu-22.04
+            image: ubuntu:22.04
+            package: deb
           - distro: fedora-latest
             image: fedora:latest
             package: rpm
@@ -349,9 +356,9 @@ jobs:
           set -euo pipefail
           if [[ "${{ matrix.package }}" == "deb" ]]; then
             apt-get update
-            apt-get install -y ca-certificates curl
+            apt-get install -y ca-certificates curl gnupg python3
           elif [[ "${{ matrix.package }}" == "rpm" ]]; then
-            dnf install -y ca-certificates curl
+            dnf install -y ca-certificates curl gnupg2 python3
           else
             pacman-key --init
             pacman-key --populate archlinux
@@ -456,6 +463,53 @@ jobs:
             exit 1
           fi
           test -f "$data_home/kami/keep.txt"
+
+      # REPO-03: o comando da página (sem --version) adiciona o repositório e
+      # instala pelo dnf/apt; aqui o "site" é o que o build montou, servido
+      # num servidor local, assinado com a chave real. Também: a chave com
+      # fingerprint errado é recusada e o --uninstall limpa o repositório.
+      - name: Install through the dnf/apt repository, then uninstall
+        if: matrix.package != 'arch'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -d linux-distribution/site/linux ]]; then
+            echo "::notice::Sem o repositório de teste (build sem os segredos KAMI_REPO_GPG_*): instalação pelo repositório não testada."
+            exit 0
+          fi
+          (cd linux-distribution/site && python3 -m http.server 8000 >/dev/null 2>&1 &)
+          for _ in $(seq 1 20); do curl -fsS -o /dev/null http://127.0.0.1:8000/linux/kami.asc && break; sleep 0.5; done
+          export KAMI_REPO_URL=http://127.0.0.1:8000
+          XDG_DATA_HOME="$(mktemp -d)"
+          export XDG_DATA_HOME
+          installed() {
+            case "${{ matrix.package }}" in
+              deb) dpkg-query -W -f='${db:Status-Status}' kami 2>/dev/null | grep -qx installed ;;
+              rpm) rpm -q kami >/dev/null 2>&1 ;;
+            esac
+          }
+
+          if KAMI_REPO_FPR=0000000000000000000000000000000000000000 sh linux-distribution/scripts/install.sh; then
+            echo "O instalador aceitou uma chave com fingerprint diferente." >&2
+            exit 1
+          fi
+          if installed; then echo "Instalou com a chave errada." >&2; exit 1; fi
+
+          sh linux-distribution/scripts/install.sh | tee "$RUNNER_TEMP/repo-install.log"
+          grep -q "pelo repositório" "$RUNNER_TEMP/repo-install.log"
+          installed
+          case "${{ matrix.package }}" in
+            rpm) test -f /etc/yum.repos.d/kami.repo
+                 dnf repoinfo kami | grep -qi "kami" ;;
+            deb) test -f /etc/apt/sources.list.d/kami.sources && test -f /etc/apt/keyrings/kami.asc
+                 apt-cache policy kami | grep -q "127.0.0.1:8000/linux/deb" ;;
+          esac
+
+          sh linux-distribution/scripts/install.sh --uninstall
+          if installed; then echo "O pacote ficou instalado depois do --uninstall." >&2; exit 1; fi
+          test ! -e /etc/yum.repos.d/kami.repo
+          test ! -e /etc/apt/sources.list.d/kami.sources
+          test ! -e /etc/apt/keyrings/kami.asc
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

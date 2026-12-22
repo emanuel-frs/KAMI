@@ -3,6 +3,14 @@ set -eu
 
 KAMI_REPO="emanuel-frs/KAMI"
 KAMI_RELEASE_BASE="${KAMI_RELEASE_BASE:-}"
+# REPO-03: o repositório do dnf e do apt (no site do Kami). A chave que
+# assina os índices e os .rpm tem este fingerprint (docs/linux/kami.asc);
+# o script confere antes de instalar a chave no sistema.
+KAMI_REPO_URL="${KAMI_REPO_URL:-https://emanuel-frs.github.io/KAMI}"
+KAMI_REPO_FPR="${KAMI_REPO_FPR:-AFC8A8C299EC03781514DF1CBAD38D2C86B71B9B}"
+YUM_REPO_FILE="/etc/yum.repos.d/kami.repo"
+APT_SOURCES_FILE="/etc/apt/sources.list.d/kami.sources"
+APT_KEY_FILE="/etc/apt/keyrings/kami.asc"
 APPIMAGE_PATH="${HOME}/.local/bin/kami"
 DESKTOP_FILE="${HOME}/.local/share/applications/kami.desktop"
 DATA_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}"
@@ -24,13 +32,18 @@ fail() {
 
 usage() {
   cat <<'EOF'
-Uso: install.sh [--version X.Y.Z] [--dry-run] [--uninstall [--apagar-dados]] [--help]
+Uso: install.sh [--version X.Y.Z] [--sem-repositorio] [--dry-run] [--uninstall [--apagar-dados]] [--help]
 
-Instala o Kami pela release oficial e verifica o SHA-256 antes de
-instalar ou executar qualquer asset baixado. Sem --version, usa a
-última release estável.
+No Fedora, Debian e Ubuntu, adiciona o repositório do Kami (pacotes
+assinados com a chave do Kami) e instala pelo dnf/apt: as atualizações
+chegam junto com as do sistema. Nas outras distribuições, ou com
+--version, instala pela release oficial e verifica o SHA-256 antes de
+instalar ou executar qualquer asset baixado.
 
-  --version X.Y.Z  instala uma versão específica
+  --version X.Y.Z  instala uma versão específica (pela release, sem o
+                   repositório)
+  --sem-repositorio  instala a última versão pela release, sem adicionar
+                   o repositório
   --dry-run        mostra as ações sem baixar, instalar ou remover arquivos
   --uninstall      remove o pacote/AppImage e o que o Kami deixou na sua
                    pasta pessoal (iniciar com o sistema, ícone da cor no
@@ -44,6 +57,7 @@ EOF
 }
 
 DRY_RUN=0
+USE_REPO=1
 UNINSTALL=0
 APAGAR_DADOS=0
 REQUESTED_VERSION=""
@@ -58,6 +72,10 @@ while [ "$#" -gt 0 ]; do
       UNINSTALL=1
       shift
       ;;
+    --sem-repositorio)
+      USE_REPO=0
+      shift
+      ;;
     --apagar-dados)
       APAGAR_DADOS=1
       shift
@@ -65,6 +83,7 @@ while [ "$#" -gt 0 ]; do
     --version)
       [ "$#" -ge 2 ] || fail "informe a versão após --version."
       REQUESTED_VERSION=$2
+      USE_REPO=0
       shift 2
       ;;
     --help|-h)
@@ -158,6 +177,40 @@ remove_user_data() {
   say "Dados, cache e chave das senhas apagados."
 }
 
+# REPO-03: o repositório e a chave que o install.sh pôs no sistema
+remove_repository() {
+  case "$INSTALL_KIND" in
+    rpm)
+      [ -f "$YUM_REPO_FILE" ] || return 0
+      if [ "$DRY_RUN" -eq 1 ]; then
+        say "Removeria o repositório ($YUM_REPO_FILE) e a chave do Kami do rpm."
+        return
+      fi
+      run_privileged rm -f "$YUM_REPO_FILE"
+      fpr_minusculo=$(printf '%s' "$KAMI_REPO_FPR" | tr '[:upper:]' '[:lower:]')
+      id_curto=$(printf '%s' "$fpr_minusculo" | cut -c33-40)
+      # rpm 4 chama a chave de gpg-pubkey-<8 últimos>, o rpm 6 de
+      # gpg-pubkey-<fingerprint>
+      for chave in $(rpm -q gpg-pubkey --qf '%{NAME}-%{VERSION}-%{RELEASE}\n' 2>/dev/null); do
+        case "$chave" in
+          "gpg-pubkey-${fpr_minusculo}-"*|"gpg-pubkey-${id_curto}-"*)
+            run_privileged rpm -e "$chave" || true ;;
+        esac
+      done
+      say "Repositório e chave do Kami removidos."
+      ;;
+    deb)
+      [ -f "$APT_SOURCES_FILE" ] || [ -f "$APT_KEY_FILE" ] || return 0
+      if [ "$DRY_RUN" -eq 1 ]; then
+        say "Removeria o repositório ($APT_SOURCES_FILE) e a chave ($APT_KEY_FILE)."
+        return
+      fi
+      run_privileged rm -f "$APT_SOURCES_FILE" "$APT_KEY_FILE"
+      say "Repositório e chave do Kami removidos."
+      ;;
+  esac
+}
+
 remove_appimage() {
   if [ "$DRY_RUN" -eq 1 ]; then
     say "Removeria $APPIMAGE_PATH e $DESKTOP_FILE."
@@ -202,6 +255,7 @@ if [ "$UNINSTALL" -eq 1 ]; then
       remove_appimage
       ;;
   esac
+  remove_repository
   remove_user_entries
   if [ "$APAGAR_DADOS" -eq 1 ]; then
     remove_user_data
@@ -223,13 +277,23 @@ esac
 
 if [ "$DRY_RUN" -eq 1 ]; then
   case "$INSTALL_KIND" in
-    deb) say "Instalaria o pacote .deb da release oficial com apt-get." ;;
-    rpm) say "Instalaria o pacote .rpm da release oficial com dnf." ;;
+    deb|rpm)
+      if [ "$USE_REPO" -eq 1 ]; then
+        say "Adicionaria o repositório do Kami (${KAMI_REPO_URL}/linux), conferindo a chave ${KAMI_REPO_FPR}, e instalaria o pacote kami com $([ "$INSTALL_KIND" = deb ] && echo apt-get || echo dnf)."
+        say "Se o repositório não responder, instalaria pela release oficial."
+      elif [ "$INSTALL_KIND" = deb ]; then
+        say "Instalaria o pacote .deb da release oficial com apt-get."
+      else
+        say "Instalaria o pacote .rpm da release oficial com dnf."
+      fi
+      ;;
     arch) say "Baixaria e verificaria o PKGBUILD e instalaria kami-bin com makepkg." ;;
     appimage) say "Baixaria e verificaria o AppImage, instalando-o em $APPIMAGE_PATH." ;;
   esac
   if [ -n "$REQUESTED_VERSION" ]; then
     say "Versão solicitada: $REQUESTED_VERSION."
+  elif [ "$USE_REPO" -eq 1 ] && { [ "$INSTALL_KIND" = deb ] || [ "$INSTALL_KIND" = rpm ]; }; then
+    :
   else
     say "Resolveria a última release estável pela API pública do GitHub."
   fi
@@ -238,6 +302,93 @@ fi
 
 command -v curl >/dev/null 2>&1 || fail "curl é necessário para baixar a release."
 command -v sha256sum >/dev/null 2>&1 || fail "sha256sum é necessário para verificar os downloads."
+
+# REPO-03: pelo repositório. Os arquivos de configuração são escritos aqui
+# (não baixados), e a chave só entra no sistema se o fingerprint for o do
+# Kami. Repositório fora do ar → segue pela release (mais abaixo).
+install_from_repository() {
+  repo_dir=$(mktemp -d "${TMPDIR:-/tmp}/kami-repo.XXXXXX") ||
+    fail "não foi possível criar uma pasta temporária."
+  case "$INSTALL_KIND" in
+    rpm) indice="${KAMI_REPO_URL}/linux/rpm/repodata/repomd.xml" ;;
+    deb) indice="${KAMI_REPO_URL}/linux/deb/dists/stable/InRelease" ;;
+  esac
+  if ! curl -fsSL --retry 2 --output /dev/null "$indice" ||
+    ! curl -fsSL --retry 2 --output "$repo_dir/kami.asc" "${KAMI_REPO_URL}/linux/kami.asc"; then
+    rm -rf "$repo_dir"
+    say "O repositório do Kami não respondeu; instalando pela release oficial."
+    return 1
+  fi
+  if command -v gpg >/dev/null 2>&1; then
+    fpr=$(gpg --batch --with-colons --show-keys "$repo_dir/kami.asc" 2>/dev/null |
+      awk -F: '/^fpr/ { print $10; exit }')
+    [ "$fpr" = "$KAMI_REPO_FPR" ] || {
+      rm -rf "$repo_dir"
+      fail "a chave baixada de ${KAMI_REPO_URL}/linux/kami.asc não é a do Kami (esperado ${KAMI_REPO_FPR}); nada foi instalado."
+    }
+    say "Chave do repositório conferida (${KAMI_REPO_FPR})."
+  else
+    say "gpg não está instalado: a chave não foi conferida aqui, mas o $([ "$INSTALL_KIND" = deb ] && echo apt || echo dnf) confere cada pacote com ela."
+  fi
+  case "$INSTALL_KIND" in
+    rpm)
+      command -v dnf >/dev/null 2>&1 || fail "dnf não está disponível nesta distribuição."
+      printf '%s\n' \
+        '[kami]' \
+        'name=Kami' \
+        "baseurl=${KAMI_REPO_URL}/linux/rpm" \
+        'enabled=1' \
+        'gpgcheck=1' \
+        'repo_gpgcheck=1' \
+        "gpgkey=${KAMI_REPO_URL}/linux/kami.asc" \
+        'metadata_expire=1d' > "$repo_dir/kami.repo"
+      run_privileged install -m 644 "$repo_dir/kami.repo" "$YUM_REPO_FILE" ||
+        fail "não foi possível gravar $YUM_REPO_FILE."
+      run_privileged rpm --import "$repo_dir/kami.asc" ||
+        fail "não foi possível importar a chave do Kami no rpm."
+      run_privileged dnf install -y --refresh kami ||
+        fail "o dnf não instalou o Kami pelo repositório."
+      # quem já tinha o Kami pelo .rpm da release passa para o do repositório
+      run_privileged dnf upgrade -y kami ||
+        fail "o dnf não atualizou o Kami pelo repositório."
+      ;;
+    deb)
+      command -v apt-get >/dev/null 2>&1 || fail "apt-get não está disponível nesta distribuição."
+      printf '%s\n' \
+        'Types: deb' \
+        "URIs: ${KAMI_REPO_URL}/linux/deb" \
+        'Suites: stable' \
+        'Components: main' \
+        'Architectures: amd64' \
+        "Signed-By: ${APT_KEY_FILE}" > "$repo_dir/kami.sources"
+      run_privileged install -d -m 755 "$(dirname "$APT_KEY_FILE")" ||
+        fail "não foi possível criar a pasta das chaves do apt."
+      run_privileged install -m 644 "$repo_dir/kami.asc" "$APT_KEY_FILE" ||
+        fail "não foi possível gravar $APT_KEY_FILE."
+      run_privileged install -m 644 "$repo_dir/kami.sources" "$APT_SOURCES_FILE" ||
+        fail "não foi possível gravar $APT_SOURCES_FILE."
+      run_privileged apt-get update ||
+        fail "o apt-get update falhou (veja acima qual repositório deu erro)."
+      run_privileged apt-get install -y kami ||
+        fail "o apt não instalou o Kami pelo repositório."
+      ;;
+  esac
+  rm -rf "$repo_dir"
+  versao_instalada=""
+  case "$INSTALL_KIND" in
+    rpm) versao_instalada=$(rpm -q --qf '%{VERSION}' kami 2>/dev/null || true) ;;
+    deb) versao_instalada=$(dpkg-query -W -f='${Version}' kami 2>/dev/null || true) ;;
+  esac
+  say "Kami ${versao_instalada} foi instalado pelo repositório: as atualizações chegam junto com as do sistema."
+  say "Se o app não abrir ou os widgets não carregarem, anexe o log ao report: ${DATA_HOME}/kami/kami-backend.log."
+  exit 0
+}
+
+if [ "$USE_REPO" -eq 1 ]; then
+  case "$INSTALL_KIND" in
+    deb|rpm) install_from_repository || true ;;
+  esac
+fi
 
 if [ -n "$REQUESTED_VERSION" ]; then
   case "$REQUESTED_VERSION" in

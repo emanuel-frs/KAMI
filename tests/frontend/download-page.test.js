@@ -43,11 +43,12 @@ test("página de download apresenta os assets Linux da última release", async (
   ]);
   assert.match(dom.window.document.querySelector("#commands").textContent, /sha256sum --ignore-missing --check SHA256SUMS/);
   assert.match(dom.window.document.querySelector("#commands").textContent, /kami-1\.7\.2-linux-amd64\.deb/);
-  // LIN-01: instalação por um comando, com o script preso na tag da release
+  // REPO-03: o comando curto, servido pelo próprio site (sem passar pelo GitHub)
   assert.match(
     dom.window.document.querySelector("#commands").textContent,
-    /^curl -fsSL https:\/\/raw\.githubusercontent\.com\/emanuel-frs\/KAMI\/v1\.7\.2\/scripts\/install\.sh \| sh$/m
+    /^curl -fsSL https:\/\/emanuel-frs\.github\.io\/KAMI\/install\.sh \| sh$/m
   );
+  assert.doesNotMatch(dom.window.document.querySelector("#commands").textContent, /raw\.githubusercontent/);
   assert.doesNotMatch(dom.window.document.querySelector("#commands").textContent, /git clone/);
 });
 
