@@ -38,7 +38,7 @@ tauri-plugin-updater = { version = "2", default-features = false, features = ["r
 # LOJA-02: no pacote da Microsoft Store, iniciar com o sistema é a
 # StartupTask (WinRT) — a mesma versão do crate que o tauri já traz
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.62", features = ["ApplicationModel", "ApplicationModel_Activation", "Foundation"] }
+windows = { version = "0.101", features = ["ApplicationModel", "ApplicationModel_Activation", "Foundation"] }
 
 [[bin]]
 name = "kami"
